@@ -1,9 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { ActivityChart } from "../components/activity-chart";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProjectCard } from "../components/card";
 import { Cell, Grid } from "../components/grid";
 import { OfflineNotice } from "../components/offline-notice";
 import { PageTitle } from "../components/page-title";
+import { Tags } from "../components/tags";
 import { loadIfOnline } from "../lib/api.server";
 import { formatAge } from "../lib/format";
 import { profile } from "../lib/profile";
@@ -52,15 +54,17 @@ export default function Hire({ loaderData: { online, projects, github, now } }: 
 			<h2>What I do</h2>
 			{profile.skills.map((skill) => (
 				<Cell key={skill.name} sm={4} md={4} lg={4}>
-					<section className="card">
-						<h3>{skill.name}</h3>
-						<p>{skill.summary}</p>
-						<ul className="tags">
-							{skill.tools.map((tool) => (
-								<li key={tool}>{tool}</li>
-							))}
-						</ul>
-					</section>
+					<Card>
+						<CardHeader>
+							<CardTitle>
+								<h3>{skill.name}</h3>
+							</CardTitle>
+							<CardDescription>{skill.summary}</CardDescription>
+						</CardHeader>
+						<CardFooter>
+							<Tags names={skill.tools} label={`Tools for ${skill.name}`} />
+						</CardFooter>
+					</Card>
 				</Cell>
 			))}
 

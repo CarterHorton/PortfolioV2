@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Cell, Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
 import { load } from "../../lib/api.server";
@@ -23,10 +24,12 @@ const sum = <T,>(rows: T[], pick: (row: T) => number) => rows.reduce((total, row
 function Tile({ label, value }: { label: string; value: string }) {
 	return (
 		<Cell sm={2} md={2} lg={3}>
-			<div className="card tile">
-				<p>{label}</p>
-				<strong>{value}</strong>
-			</div>
+			<Card>
+				<CardContent>
+					<p>{label}</p>
+					<strong className="font-mono text-3xl">{value}</strong>
+				</CardContent>
+			</Card>
 		</Cell>
 	);
 }
@@ -56,19 +59,25 @@ function Ranking({ title, rows, empty }: { title: string; rows: Count[]; empty: 
 	const max = Math.max(1, ...rows.map((row) => row.views));
 	return (
 		<Cell sm={4} md={8} lg={4}>
-			<section className="card">
-				<h3>{title}</h3>
-				{rows.length === 0 && <p>{empty}</p>}
-				<ol className="ranking">
-					{rows.map((row) => (
-						<li key={row.name}>
-							<span>{row.name}</span>
-							<span>{row.views}</span>
-							<i style={{ width: `${(row.views / max) * 100}%` }} />
-						</li>
-					))}
-				</ol>
-			</section>
+			<Card>
+				<CardHeader>
+					<CardTitle>
+						<h3>{title}</h3>
+					</CardTitle>
+				</CardHeader>
+				<CardContent>
+					{rows.length === 0 && <p>{empty}</p>}
+					<ol className="ranking">
+						{rows.map((row) => (
+							<li key={row.name}>
+								<span>{row.name}</span>
+								<span>{row.views}</span>
+								<i style={{ width: `${(row.views / max) * 100}%` }} />
+							</li>
+						))}
+					</ol>
+				</CardContent>
+			</Card>
 		</Cell>
 	);
 }

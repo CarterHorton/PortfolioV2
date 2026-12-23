@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { ArticleSummary, Image, JournalSummary, Project } from "../lib/types";
 import { formatAge, formatDate } from "../lib/format";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Cell } from "./grid";
 
 export function Picture({ image, eager = false }: { image: Image; eager?: boolean }) {
@@ -16,18 +17,26 @@ export function Picture({ image, eager = false }: { image: Image; eager?: boolea
 	);
 }
 
-type CardProps = { to: string; title: string; description: string; image?: Image | null; bare?: boolean; children?: React.ReactNode };
+type PostingCardProps = { to: string; title: string; description: string; image?: Image | null; bare?: boolean; children?: React.ReactNode };
 
-export function Card({ to, title, description, image, bare = false, children }: CardProps) {
+function PostingCard({ to, title, description, image, bare = false, children }: PostingCardProps) {
 	const card = (
-		<article className="card">
-			{image && <Picture image={image} />}
-			<h3>
-				<Link to={to}>{title}</Link>
-			</h3>
-			{description && <p>{description}</p>}
-			<div className="card-meta">{children}</div>
-		</article>
+		<Card>
+			{image && (
+				<CardContent>
+					<Picture image={image} />
+				</CardContent>
+			)}
+			<CardHeader>
+				<CardTitle>
+					<h3>
+						<Link to={to}>{title}</Link>
+					</h3>
+				</CardTitle>
+				{description && <CardDescription>{description}</CardDescription>}
+			</CardHeader>
+			<CardFooter>{children}</CardFooter>
+		</Card>
 	);
 	return bare ? (
 		card
@@ -41,33 +50,33 @@ export function Card({ to, title, description, image, bare = false, children }: 
 export function ProjectCard({ project, now, bare }: { project: Project; now: number; bare?: boolean }) {
 	const worked = [project.github?.pushedAt, project.latestJournalAt].filter((date) => date != null).sort().at(-1);
 	return (
-		<Card to={`/projects/${project.slug}`} title={project.title} description={project.description} image={project.image} bare={bare}>
+		<PostingCard to={`/projects/${project.slug}`} title={project.title} description={project.description} image={project.image} bare={bare}>
 			<span>{project.endedAt ? `Finished ${formatDate(project.endedAt)}` : "In progress"}</span>
 			{worked && !project.endedAt && <span>Worked on {formatAge(worked, now)}</span>}
 			<span>
 				{project.journalCount} {project.journalCount === 1 ? "journal" : "journals"}
 			</span>
-		</Card>
+		</PostingCard>
 	);
 }
 
 export function ArticleCard({ article, bare }: { article: ArticleSummary; bare?: boolean }) {
 	return (
-		<Card to={`/articles/${article.slug}`} title={article.title} description={article.description} image={article.image} bare={bare}>
+		<PostingCard to={`/articles/${article.slug}`} title={article.title} description={article.description} image={article.image} bare={bare}>
 			<time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
-		</Card>
+		</PostingCard>
 	);
 }
 
 export function JournalCard({ journal, projectSlug }: { journal: JournalSummary; projectSlug: string }) {
 	return (
-		<Card
+		<PostingCard
 			to={`/projects/${projectSlug}/journals/${journal.slug}`}
 			title={journal.title}
 			description={journal.description}
 			image={journal.image}
 		>
 			<time dateTime={journal.publishedAt}>{formatDate(journal.publishedAt)}</time>
-		</Card>
+		</PostingCard>
 	);
 }

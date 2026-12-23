@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { JournalCard, Picture } from "../components/card";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
+import { Tags } from "../components/tags";
 import { load } from "../lib/api.server";
 import { formatAge, formatDate } from "../lib/format";
 import { seo } from "../lib/seo";
@@ -41,13 +42,7 @@ export default function Project({ loaderData: { project, now } }: Route.Componen
 					</span>
 					{project.github && <span>Last pushed {formatAge(project.github.pushedAt, now)}</span>}
 				</p>
-				{project.tech.length > 0 && (
-					<ul className="tags" aria-label="Built with">
-						{project.tech.map((name) => (
-							<li key={name}>{name}</li>
-						))}
-					</ul>
-				)}
+				{project.tech.length > 0 && <Tags names={project.tech} label="Built with" />}
 				<div className="actions">
 					{repoUrl && (
 						<Button asChild variant="outline">

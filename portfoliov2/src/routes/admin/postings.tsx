@@ -1,5 +1,6 @@
 import { Form, Link, useFetcher } from "react-router";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Notice } from "../../components/field";
 import { Cell, Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
@@ -57,14 +58,16 @@ function Images({ images }: { images: Image[] }) {
 			</fetcher.Form>
 			{images.map((image) => (
 				<Cell key={image.id} sm={2} md={2} lg={3}>
-					<div className="card">
-						<img className="picture" src={`/api/images/${image.id}`} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
-						<code>{`![${image.alt}](/api/images/${image.id})`}</code>
-						<fetcher.Form method="delete" action="/admin/images">
-							<input type="hidden" name="id" value={image.id} />
-							<button className="link-button danger">Delete</button>
-						</fetcher.Form>
-					</div>
+					<Card>
+						<CardContent className="grid justify-items-start gap-3">
+							<img className="picture" src={`/api/images/${image.id}`} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
+							<code>{`![${image.alt}](/api/images/${image.id})`}</code>
+							<fetcher.Form method="delete" action="/admin/images">
+								<input type="hidden" name="id" value={image.id} />
+								<button className="link-button danger">Delete</button>
+							</fetcher.Form>
+						</CardContent>
+					</Card>
 				</Cell>
 			))}
 		</>

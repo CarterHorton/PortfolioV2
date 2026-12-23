@@ -353,38 +353,18 @@
     color: var(--link);
     text-decoration: underline;
   }
-  .facts,
-  .card-meta {
+  .facts {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 1.25rem;
     color: var(--muted-foreground);
     font-size: 0.9rem;
   }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--muted-foreground);
-    font: 0.85rem/1.6 var(--mono);
-  }
 
-  .card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 1.25rem var(--pad) 1.5rem;
-    border-top: 1px solid var(--bar);
-    border-radius: 0 0 var(--radius) var(--radius);
-  }
-  .grid-page > .cell:has(> .card:only-child) > .card {
+  .grid-page > .cell:has(> [data-slot="card"]:only-child) > [data-slot="card"] {
     height: 100%;
   }
-  .card::before {
+  [data-slot="card"]::before {
     content: "";
     position: absolute;
     top: -2px;
@@ -395,30 +375,23 @@
     scale: 0 1;
     transform-origin: left;
   }
-  .card:has(h3 a):hover {
+  [data-slot="card"]:has(h3 a):hover {
     background: var(--card);
   }
-  .card:has(h3 a):hover::before,
-  .card:focus-within:has(h3 a)::before {
+  [data-slot="card"]:has(h3 a):hover::before,
+  [data-slot="card"]:focus-within:has(h3 a)::before {
     scale: 1 1;
   }
-  .card h3 a {
+  [data-slot="card"] h3 a {
     color: var(--foreground);
     text-decoration: none;
   }
-  .card h3 a::after {
+  [data-slot="card"] h3 a::after {
     content: "";
     position: absolute;
     inset: 0;
   }
-  .card-meta:empty {
-    display: none;
-  }
-  .card .card-meta,
-  .card .tags {
-    margin-top: auto;
-  }
-  .card .picture {
+  [data-slot="card"] .picture {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
@@ -746,9 +719,6 @@
     white-space: nowrap;
   }
 
-  .tile strong {
-    font: 700 2rem/1.1 var(--mono);
-  }
   .columns {
     display: flex;
     height: 10rem;
@@ -822,8 +792,8 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .card,
-    .card::before {
+    [data-slot="card"],
+    [data-slot="card"]::before {
       transition:
         background-color 0.35s var(--ease-out),
         border-color 0.35s var(--ease-out),
