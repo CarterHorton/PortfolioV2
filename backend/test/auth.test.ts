@@ -55,7 +55,10 @@ test('in production the cookie is only issued over https', async () => {
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify(credentials),
       })
-    assert.equal((await signIn({})).headers.get('set-cookie'), null)
+    const plain = await signIn({})
+    assert.equal(plain.headers.get('set-cookie'), null)
+    assert.equal(plain.status, 400)
+    assert.match(await plain.text(), /COOKIE_SECURE=false/)
     assert.match((await signIn({ 'X-Forwarded-Proto': 'https' })).headers.get('set-cookie')!, /Secure/)
   } finally {
     await secure.stop()

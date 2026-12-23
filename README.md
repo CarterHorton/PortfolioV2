@@ -12,7 +12,7 @@ docker compose up -d --build
 docker compose exec api node scripts/create-admin.ts
 ```
 
-The site is on `http://localhost:8080`; point the Cloudflare tunnel there. Sign in at `/admin/login`. Over plain http, set `COOKIE_SECURE=false` or Safari will not stay signed in. Running `create-admin` again replaces the login.
+The site is on `http://localhost:8080`; point the Cloudflare tunnel there. Sign in at `/admin/login`. Signing in needs https, which the tunnel provides. To sign in over plain `http://localhost:8080`, set `COOKIE_SECURE=false`. Running `create-admin` again replaces the login.
 
 `docker compose down` keeps your data. Adding `-v` deletes the database and every uploaded picture.
 

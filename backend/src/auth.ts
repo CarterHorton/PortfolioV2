@@ -82,6 +82,9 @@ export function createAuth(pool: Pool, options: AuthOptions) {
 
   const routes = Router()
   routes.post('/login', limiter, (req, res, next) => {
+    if (options.cookieSecure && !req.secure) {
+      throw new HttpError(400, 'Signing in needs https. To sign in over plain http, set COOKIE_SECURE=false in .env and restart.')
+    }
     credentials.parse(req.body)
     authenticator.authenticate('local', (error: unknown, user: Express.User | false) => {
       if (error) return next(error)
