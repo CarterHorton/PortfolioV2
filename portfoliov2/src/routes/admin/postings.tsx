@@ -2,6 +2,7 @@ import { Form, Link, useFetcher } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Notice } from "../../components/field";
 import { Cell, Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
@@ -91,48 +92,50 @@ export default function Postings({ loaderData: { images, lists, now }, actionDat
 							</Link>
 						</Button>
 					</div>
-					<table>
-						<tbody>
+					<Table>
+						<TableBody>
 							{lists[index].map((row) => (
-								<tr key={row.id}>
-									<td>
+								<TableRow key={row.id}>
+									<TableCell className="w-1/2 min-w-48 whitespace-normal">
 										<Link to={`/admin/postings/${type}/${row.id}`}>{row.title}</Link>
-									</td>
-									<td>{status(row, now)}</td>
-									<td>{formatDate(row.publishedAt ?? row.startedAt!)}</td>
-									<td className="row-actions">
-										{type !== "projects" && status(row, now) === "Published" && (
+									</TableCell>
+									<TableCell>{status(row, now)}</TableCell>
+									<TableCell>{formatDate(row.publishedAt ?? row.startedAt!)}</TableCell>
+									<TableCell>
+										<div className="flex justify-end gap-2">
+											{type !== "projects" && status(row, now) === "Published" && (
+												<Form
+													method="post"
+													onSubmit={(event) => {
+														if (!confirm(`Email subscribers about “${row.title}”? This can only be done once.`)) event.preventDefault();
+													}}
+												>
+													<input type="hidden" name="type" value={type} />
+													<input type="hidden" name="id" value={row.id} />
+													<button className="link-button" name="intent" value="notify" disabled={row.notifiedAt != null}>
+														{row.notifiedAt ? "Subscribers told" : "Tell subscribers"}
+													</button>
+												</Form>
+											)}
 											<Form
 												method="post"
 												onSubmit={(event) => {
-													if (!confirm(`Email subscribers about “${row.title}”? This can only be done once.`)) event.preventDefault();
+													const extra = type === "projects" ? " and all of its journals" : "";
+													if (!confirm(`Delete “${row.title}”${extra}?`)) event.preventDefault();
 												}}
 											>
 												<input type="hidden" name="type" value={type} />
 												<input type="hidden" name="id" value={row.id} />
-												<button className="link-button" name="intent" value="notify" disabled={row.notifiedAt != null}>
-													{row.notifiedAt ? "Subscribers told" : "Tell subscribers"}
+												<button className="link-button danger" name="intent" value="delete" aria-label={`Delete ${row.title}`}>
+													Delete
 												</button>
 											</Form>
-										)}
-										<Form
-											method="post"
-											onSubmit={(event) => {
-												const extra = type === "projects" ? " and all of its journals" : "";
-												if (!confirm(`Delete “${row.title}”${extra}?`)) event.preventDefault();
-											}}
-										>
-											<input type="hidden" name="type" value={type} />
-											<input type="hidden" name="id" value={row.id} />
-											<button className="link-button danger" name="intent" value="delete" aria-label={`Delete ${row.title}`}>
-												Delete
-											</button>
-										</Form>
-									</td>
-								</tr>
+										</div>
+									</TableCell>
+								</TableRow>
 							))}
-						</tbody>
-					</table>
+						</TableBody>
+					</Table>
 					{lists[index].length === 0 && <p>None yet.</p>}
 				</section>
 			))}

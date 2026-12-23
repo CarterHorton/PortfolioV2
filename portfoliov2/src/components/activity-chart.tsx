@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate } from "../lib/format";
 import type { Activity } from "../lib/types";
 
@@ -35,25 +36,25 @@ export function ActivityChart({ activity }: { activity: Activity }) {
 			<details>
 				<summary>See it as a table</summary>
 				<div className="table-scroll">
-					<table>
-						<thead>
-							<tr>
-								<th>Day</th>
-								<th>Count</th>
-							</tr>
-						</thead>
-						<tbody>
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead>Day</TableHead>
+								<TableHead>Count</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
 							{days
 								.filter((day) => day.count > 0)
 								.reverse()
 								.map((day) => (
-									<tr key={day.date}>
-										<td>{formatDate(day.date)}</td>
-										<td>{day.count}</td>
-									</tr>
+									<TableRow key={day.date}>
+										<TableCell>{formatDate(day.date)}</TableCell>
+										<TableCell>{day.count}</TableCell>
+									</TableRow>
 								))}
-						</tbody>
-					</table>
+						</TableBody>
+					</Table>
 				</div>
 			</details>
 		</figure>

@@ -1,4 +1,5 @@
 import { Form } from "react-router";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Notice } from "../../components/field";
 import { Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
@@ -24,26 +25,26 @@ export default function Users({ loaderData: subscribers, actionData }: Route.Com
 				{subscribers.length === 0 ? (
 					<p>Nobody has confirmed a subscription yet.</p>
 				) : (
-					<table>
-						<thead>
-							<tr>
-								<th>Email</th>
-								<th>Name</th>
-								<th>Gets</th>
-								<th>Since</th>
-								<th>
-									<span className="visually-hidden">Actions</span>
-								</th>
-							</tr>
-						</thead>
-						<tbody>
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead>Email</TableHead>
+								<TableHead>Name</TableHead>
+								<TableHead>Gets</TableHead>
+								<TableHead>Since</TableHead>
+								<TableHead>
+									<span className="sr-only">Actions</span>
+								</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
 							{subscribers.map((subscriber) => (
-								<tr key={subscriber.id}>
-									<td>{subscriber.email}</td>
-									<td>{subscriber.name}</td>
-									<td>{[...(subscriber.wantsArticles ? ["Articles"] : []), ...subscriber.following].join(", ")}</td>
-									<td>{formatDate(subscriber.createdAt)}</td>
-									<td>
+								<TableRow key={subscriber.id}>
+									<TableCell>{subscriber.email}</TableCell>
+									<TableCell>{subscriber.name}</TableCell>
+									<TableCell className="min-w-48 whitespace-normal">{[...(subscriber.wantsArticles ? ["Articles"] : []), ...subscriber.following].join(", ")}</TableCell>
+									<TableCell>{formatDate(subscriber.createdAt)}</TableCell>
+									<TableCell>
 										<Form
 											method="post"
 											onSubmit={(event) => {
@@ -55,11 +56,11 @@ export default function Users({ loaderData: subscribers, actionData }: Route.Com
 												Delete
 											</button>
 										</Form>
-									</td>
-								</tr>
+									</TableCell>
+								</TableRow>
 							))}
-						</tbody>
-					</table>
+						</TableBody>
+					</Table>
 				)}
 			</div>
 		</Grid>

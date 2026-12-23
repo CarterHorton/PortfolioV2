@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { Link } from "react-router";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
 export type Segment = { label: string; to?: string };
 
@@ -7,14 +8,24 @@ export function PageTitle({ title, path, children }: { title: string; path: Segm
 	return (
 		<div className="page-title">
 			<h1>{title}</h1>
-			<nav className="path" aria-label="Breadcrumb">
-				{path.map((segment) => (
-					<Fragment key={segment.label}>
-						<span aria-hidden="true">/</span>
-						{segment.to ? <Link to={segment.to}>{segment.label}</Link> : <span aria-current="page">{segment.label}</span>}
-					</Fragment>
-				))}
-			</nav>
+			<Breadcrumb>
+				<BreadcrumbList className="gap-0 font-mono wrap-anywhere">
+					{path.map((segment) => (
+						<Fragment key={segment.label}>
+							<BreadcrumbSeparator>/</BreadcrumbSeparator>
+							<BreadcrumbItem>
+								{segment.to ? (
+									<BreadcrumbLink asChild className="text-inherit no-underline hover:text-link hover:underline">
+										<Link to={segment.to}>{segment.label}</Link>
+									</BreadcrumbLink>
+								) : (
+									<BreadcrumbPage>{segment.label}</BreadcrumbPage>
+								)}
+							</BreadcrumbItem>
+						</Fragment>
+					))}
+				</BreadcrumbList>
+			</Breadcrumb>
 			{children}
 		</div>
 	);

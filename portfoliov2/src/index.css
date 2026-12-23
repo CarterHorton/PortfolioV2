@@ -335,24 +335,6 @@
     gap: 1rem;
     padding: 3.5rem var(--pad) 2.5rem;
   }
-  .path {
-    display: flex;
-    flex-wrap: wrap;
-    color: var(--muted-foreground);
-    font: 0.95rem/1.5 var(--mono);
-    overflow-wrap: anywhere;
-  }
-  .path > * {
-    min-width: 0;
-  }
-  .path a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .path a:hover {
-    color: var(--link);
-    text-decoration: underline;
-  }
   .facts {
     display: flex;
     flex-wrap: wrap;
@@ -545,28 +527,10 @@
   }
 
   .table-scroll {
-    overflow-x: auto;
     padding-inline: var(--pad);
   }
   .table-scroll h2 {
     padding-left: 0;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-  }
-  th,
-  td {
-    padding: 0.6rem 1rem 0.6rem 0;
-    border-bottom: 1px solid var(--grid-line);
-    text-align: left;
-  }
-  .row-actions {
-    display: flex;
-    justify-content: end;
-    gap: 1.25rem;
-    white-space: nowrap;
   }
   .admin-nav {
     display: flex;
