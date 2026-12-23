@@ -22,6 +22,8 @@ export default [
 	route("admin/logout", "routes/admin/logout.ts"),
 	layout("routes/admin/layout.tsx", [
 		route("admin", "routes/admin/statistics.tsx"),
+		route("admin/postings", "routes/admin/postings.tsx"),
+		route("admin/postings/:type/:id", "routes/admin/editor.tsx"),
 	]),
 	route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

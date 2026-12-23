@@ -210,6 +210,9 @@ img {
   text-decoration: none;
   cursor: default;
 }
+.danger {
+  color: var(--danger);
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -526,11 +529,17 @@ img {
 .form-block form > * {
   max-width: 32rem;
 }
+.form-block.wide > * {
+  max-width: 100%;
+}
 .field {
   display: grid;
   gap: 0.35rem;
   width: 100%;
   max-width: 32rem;
+}
+.field.wide {
+  max-width: 100%;
 }
 .field label,
 legend {
@@ -547,6 +556,9 @@ select {
   background: var(--bg);
   color: var(--text);
   font: inherit;
+}
+#body {
+  font: 0.95rem/1.6 var(--mono);
 }
 [aria-invalid] {
   border-color: var(--danger);
@@ -580,6 +592,14 @@ fieldset {
 .notice:empty {
   display: none;
 }
+
+.table-scroll {
+  overflow-x: auto;
+  padding-inline: var(--pad);
+}
+.table-scroll h2 {
+  padding-left: 0;
+}
 table {
   width: 100%;
   border-collapse: collapse;
@@ -590,6 +610,12 @@ td {
   padding: 0.6rem 1rem 0.6rem 0;
   border-bottom: 1px solid var(--grid-line);
   text-align: left;
+}
+.row-actions {
+  display: flex;
+  justify-content: end;
+  gap: 1.25rem;
+  white-space: nowrap;
 }
 .admin-nav {
   display: flex;
@@ -651,6 +677,11 @@ td {
 .activity summary {
   padding-block: 0.4rem;
   cursor: pointer;
+}
+.activity .table-scroll {
+  max-height: 16rem;
+  overflow-y: auto;
+  padding-inline: 0;
 }
 .repo-list {
   margin: 0;
