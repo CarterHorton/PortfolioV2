@@ -30,6 +30,7 @@
   },
   "include": [
     "src",
+    "tests",
     "*.config.ts",
     ".react-router/types/**/*"
   ]

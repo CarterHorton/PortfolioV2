@@ -24,4 +24,6 @@ dist-ssr
 *.sw?
 build
 .react-router
+test-results
+playwright-report
 .env

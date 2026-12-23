@@ -1,0 +1,24 @@
+import { expect, test } from "@playwright/test";
+
+test("home page cards stay clear of the section below them", async ({ page }) => {
+	await page.goto("/");
+	const details = await page.getByText("In progress").boundingBox();
+	const next = await page.getByRole("heading", { name: "A little about me" }).boundingBox();
+	expect(details!.y + details!.height).toBeLessThanOrEqual(next!.y);
+});
+
+test("the sign-up button shares the top row with the name on every screen", async ({ page }) => {
+	await page.goto("/");
+	const name = await page.getByRole("banner").getByRole("link", { name: "Carter Horton" }).boundingBox();
+	const button = await page.getByRole("banner").getByRole("link", { name: "Get emails" }).boundingBox();
+	expect(Math.abs(name!.y + name!.height / 2 - (button!.y + button!.height / 2))).toBeLessThan(6);
+	expect(button!.x).toBeGreaterThan(name!.x + name!.width);
+});
+
+test("a short activity chart starts at the left edge", async ({ page }) => {
+	await page.goto("/hire");
+	const chart = page.locator(".activity-grid");
+	test.skip((await chart.count()) === 0, "GitHub did not answer, so the page leaves the chart out.");
+	const heading = await page.locator(".activity figcaption").boundingBox();
+	expect(Math.abs((await chart.boundingBox())!.x - heading!.x)).toBeLessThan(2);
+});

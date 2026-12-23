@@ -1,0 +1,20 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const webkitServer = process.env.WEBKIT_SERVER;
+const connectOptions = webkitServer ? { wsEndpoint: webkitServer } : undefined;
+
+export default defineConfig({
+	testDir: "tests",
+	globalSetup: "./tests/seed.ts",
+	fullyParallel: true,
+	workers: 4,
+	timeout: 20_000,
+	reporter: "list",
+	use: { baseURL: process.env.SITE ?? "http://localhost:8090", trace: "retain-on-failure" },
+	projects: [
+		{ name: "chromium", use: devices["Desktop Chrome"] },
+		{ name: "firefox", use: devices["Desktop Firefox"] },
+		{ name: "webkit", use: { ...devices["Desktop Safari"], connectOptions } },
+		{ name: "iphone", use: { ...devices["iPhone 15"], connectOptions } },
+	],
+});

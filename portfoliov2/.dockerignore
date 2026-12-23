@@ -1,4 +1,7 @@
 node_modules
 build
 .react-router
+tests
+test-results
+playwright-report
 .env
