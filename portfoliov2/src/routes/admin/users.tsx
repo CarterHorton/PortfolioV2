@@ -1,5 +1,6 @@
-import { Form } from "react-router";
+import { useSubmit } from "react-router";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ConfirmButton } from "../../components/confirm-button";
 import { Notice } from "../../components/field";
 import { Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
@@ -17,6 +18,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Users({ loaderData: subscribers, actionData }: Route.ComponentProps) {
+	const post = useSubmit();
 	return (
 		<Grid>
 			<PageTitle title="Users" path={[{ label: "admin", to: "/admin" }, { label: "users" }]} />
@@ -45,17 +47,15 @@ export default function Users({ loaderData: subscribers, actionData }: Route.Com
 									<TableCell className="min-w-48 whitespace-normal">{[...(subscriber.wantsArticles ? ["Articles"] : []), ...subscriber.following].join(", ")}</TableCell>
 									<TableCell>{formatDate(subscriber.createdAt)}</TableCell>
 									<TableCell>
-										<Form
-											method="post"
-											onSubmit={(event) => {
-												if (!confirm(`Delete ${subscriber.email} from the email list?`)) event.preventDefault();
-											}}
+										<ConfirmButton
+											destructive
+											label={`Delete ${subscriber.email}`}
+											title={`Delete ${subscriber.email}?`}
+											description="The address and everything it follows are removed for good."
+											onConfirm={() => post({ id: subscriber.id }, { method: "post" })}
 										>
-											<input type="hidden" name="id" value={subscriber.id} />
-											<button className="link-button danger" aria-label={`Delete ${subscriber.email}`}>
-												Delete
-											</button>
-										</Form>
+											Delete
+										</ConfirmButton>
 									</TableCell>
 								</TableRow>
 							))}

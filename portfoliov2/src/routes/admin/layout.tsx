@@ -1,4 +1,5 @@
 import { Form, NavLink, Outlet } from "react-router";
+import { Button } from "@/components/ui/button";
 import { Grid } from "../../components/grid";
 import { load } from "../../lib/api.server";
 import { privatePage } from "../../lib/seo";
@@ -19,7 +20,7 @@ export default function AdminLayout() {
 					<NavLink to="/admin/postings">Postings</NavLink>
 					<NavLink to="/admin/users">Users</NavLink>
 					<Form method="post" action="/admin/logout">
-						<button className="link-button">Sign out</button>
+						<Button variant="ghost" size="sm" className="-mr-3">Sign out</Button>
 					</Form>
 				</nav>
 			</Grid>

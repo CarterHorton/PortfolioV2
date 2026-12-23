@@ -27,7 +27,6 @@ test("signed-out visitors are sent to the sign-in page", async ({ page }) => {
 test("the admin writes, previews, publishes, edits and deletes an article", async ({ page }, { project }) => {
 	const title = `Written in ${project.name}`;
 	const slug = `written-in-${project.name}`;
-	page.on("dialog", (dialog) => dialog.accept());
 	await signIn(page);
 	await page.goto("/admin/postings/articles/new");
 	await page.getByLabel("Title").fill(title);
@@ -52,6 +51,10 @@ test("the admin writes, previews, publishes, edits and deletes an article", asyn
 	expect((await page.request.get(`/articles/${slug}`)).status()).toBe(404);
 
 	await page.getByRole("button", { name: `Delete ${title}` }).click();
+	await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
+	await expect(page.getByRole("link", { name: title })).toBeVisible();
+	await page.getByRole("button", { name: `Delete ${title}` }).click();
+	await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
 	await expect(page.getByRole("link", { name: title })).toHaveCount(0);
 });
 
@@ -101,7 +104,6 @@ test.describe("email list", () => {
 
 	test("a reader signs up, confirms, and can be removed by the admin", async ({ page }) => {
 		const address = `reader-${Date.now()}@example.com`;
-		page.on("dialog", (dialog) => dialog.accept());
 		await page.goto("/subscribe");
 		await page.getByLabel("Email").fill(address);
 		await page.getByRole("button", { name: "Sign up" }).click();
@@ -113,6 +115,7 @@ test.describe("email list", () => {
 		await signIn(page);
 		await page.getByRole("link", { name: "Users" }).click();
 		await page.getByRole("button", { name: `Delete ${address}` }).click();
+		await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
 		await expect(page.getByRole("cell", { name: address, exact: true })).toHaveCount(0);
 	});
 });

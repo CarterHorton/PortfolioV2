@@ -215,25 +215,6 @@
     z-index: -1;
   }
 
-  .link-button {
-    min-height: 2rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--link);
-    font: inherit;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-  }
-  .link-button:disabled {
-    color: var(--muted-foreground);
-    text-decoration: none;
-    cursor: default;
-  }
-  .danger {
-    color: var(--destructive);
-  }
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -390,6 +371,9 @@
     justify-content: space-between;
     gap: 0.5rem 1rem;
     padding-right: var(--pad);
+  }
+  .table-scroll .section-row {
+    padding-right: 0;
   }
   form.section-row {
     align-items: center;
@@ -659,7 +643,6 @@
     background: var(--link);
   }
 
-  .visually-hidden,
   .transition-status {
     position: absolute;
     width: 1px;
@@ -716,6 +699,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    [data-slot^="alert-dialog"] {
+      animation: none !important;
+    }
     [data-phase="cover"] .transition-status {
       width: auto;
       height: auto;

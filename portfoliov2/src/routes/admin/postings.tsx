@@ -1,8 +1,9 @@
-import { Form, Link, useFetcher } from "react-router";
+import { Link, useFetcher, useSubmit } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { ConfirmButton } from "../../components/confirm-button";
 import { Notice } from "../../components/field";
 import { Cell, Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
@@ -64,10 +65,16 @@ function Images({ images }: { images: Image[] }) {
 						<CardContent className="grid justify-items-start gap-3">
 							<img className="picture" src={`/api/images/${image.id}`} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
 							<code>{`![${image.alt}](/api/images/${image.id})`}</code>
-							<fetcher.Form method="delete" action="/admin/images">
-								<input type="hidden" name="id" value={image.id} />
-								<button className="link-button danger">Delete</button>
-							</fetcher.Form>
+							<ConfirmButton
+								destructive
+								className="-ml-3"
+								label={`Delete picture ${image.alt || image.id}`}
+								title="Delete this picture?"
+								description="Postings that use it will show a gap. This cannot be undone."
+								onConfirm={() => fetcher.submit({ id: image.id }, { method: "delete", action: "/admin/images" })}
+							>
+								Delete
+							</ConfirmButton>
 						</CardContent>
 					</Card>
 				</Cell>
@@ -77,6 +84,7 @@ function Images({ images }: { images: Image[] }) {
 }
 
 export default function Postings({ loaderData: { images, lists, now }, actionData }: Route.ComponentProps) {
+	const post = useSubmit();
 	return (
 		<Grid>
 			<PageTitle title="Postings" path={[{ label: "admin", to: "/admin" }, { label: "postings" }]}>
@@ -104,32 +112,24 @@ export default function Postings({ loaderData: { images, lists, now }, actionDat
 									<TableCell>
 										<div className="flex justify-end gap-2">
 											{type !== "projects" && status(row, now) === "Published" && (
-												<Form
-													method="post"
-													onSubmit={(event) => {
-														if (!confirm(`Email subscribers about “${row.title}”? This can only be done once.`)) event.preventDefault();
-													}}
+												<ConfirmButton
+													title={`Email subscribers about “${row.title}”?`}
+													description="This can only be done once."
+													disabled={row.notifiedAt != null}
+													onConfirm={() => post({ type, id: row.id, intent: "notify" }, { method: "post" })}
 												>
-													<input type="hidden" name="type" value={type} />
-													<input type="hidden" name="id" value={row.id} />
-													<button className="link-button" name="intent" value="notify" disabled={row.notifiedAt != null}>
-														{row.notifiedAt ? "Subscribers told" : "Tell subscribers"}
-													</button>
-												</Form>
+													{row.notifiedAt ? "Subscribers told" : "Tell subscribers"}
+												</ConfirmButton>
 											)}
-											<Form
-												method="post"
-												onSubmit={(event) => {
-													const extra = type === "projects" ? " and all of its journals" : "";
-													if (!confirm(`Delete “${row.title}”${extra}?`)) event.preventDefault();
-												}}
+											<ConfirmButton
+												destructive
+												label={`Delete ${row.title}`}
+												title={`Delete “${row.title}”?`}
+												description={type === "projects" ? "Its journals are deleted too. This cannot be undone." : "This cannot be undone."}
+												onConfirm={() => post({ type, id: row.id, intent: "delete" }, { method: "post" })}
 											>
-												<input type="hidden" name="type" value={type} />
-												<input type="hidden" name="id" value={row.id} />
-												<button className="link-button danger" name="intent" value="delete" aria-label={`Delete ${row.title}`}>
-													Delete
-												</button>
-											</Form>
+												Delete
+											</ConfirmButton>
 										</div>
 									</TableCell>
 								</TableRow>
