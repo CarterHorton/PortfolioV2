@@ -52,3 +52,34 @@ test("a task list shows checkboxes in place of bullets", async ({ page }) => {
 	for (const task of await tasks.all()) await expect(task).toHaveCSS("list-style-type", "none");
 	await expect(tasks.first().getByRole("checkbox")).toBeChecked();
 });
+
+test("every section sits on a solid panel between grid lines, and the lines show in the gaps", async ({ page }) => {
+	const paths = ["/", "/hire", "/projects", "/projects/portfolio-rebuild", "/articles", "/articles/hosting-at-home", "/subscribe", "/admin/login", "/nowhere"];
+	for (const path of paths) {
+		await page.goto(path);
+		const panels = await page.locator(":is(main, footer) .grid-page > *").evaluateAll((elements) =>
+			elements.map((element) => {
+				const box = element.getBoundingClientRect();
+				const grid = element.parentElement!.getBoundingClientRect();
+				const column = grid.width / Number(getComputedStyle(element).getPropertyValue("--cols"));
+				const offLine = (x: number) => Math.abs(x - Math.round(x / column) * column);
+				const canvas = document.createElement("canvas").getContext("2d")!;
+				canvas.fillStyle = getComputedStyle(element).backgroundColor;
+				canvas.fillRect(0, 0, 1, 1);
+				return {
+					top: box.top,
+					bottom: box.bottom,
+					opacity: canvas.getImageData(0, 0, 1, 1).data[3],
+					offLine: Math.max(offLine(box.left - grid.left), offLine(box.right - grid.left)),
+				};
+			}),
+		);
+		expect(panels.length, path).toBeGreaterThan(2);
+		for (const [index, panel] of panels.entries()) {
+			expect(panel.opacity, `${path} panel ${index} is solid`).toBe(255);
+			expect(panel.offLine, `${path} panel ${index} ends on grid lines`).toBeLessThan(1.5);
+			const next = panels.slice(index + 1).find(({ top }) => top > panel.top + 1);
+			if (next) expect(next.top - panel.bottom, `${path} gap under panel ${index}`).toBeGreaterThanOrEqual(24);
+		}
+	}
+});

@@ -1,5 +1,5 @@
 import { ProjectCard } from "../components/card";
-import { Grid } from "../components/grid";
+import { Grid, Panel } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { load } from "../lib/api.server";
 import { seo } from "../lib/seo";
@@ -17,10 +17,12 @@ export default function Projects({ loaderData: { projects, now } }: Route.Compon
 	return (
 		<Grid>
 			<PageTitle title="Projects" path={[{ label: "Projects" }]} />
-			{projects.map((project) => (
-				<ProjectCard key={project.id} project={project} now={now} />
-			))}
-			{projects.length === 0 && <p className="empty">No projects have been published yet.</p>}
+			<Panel>
+				{projects.map((project) => (
+					<ProjectCard key={project.id} project={project} now={now} />
+				))}
+				{projects.length === 0 && <p className="empty">No projects have been published yet.</p>}
+			</Panel>
 		</Grid>
 	);
 }

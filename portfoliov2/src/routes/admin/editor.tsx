@@ -5,7 +5,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { CheckField, FormField, Notice } from "../../components/field";
-import { Grid } from "../../components/grid";
+import { Grid, Panel } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
 import { Prose } from "../../components/prose";
 import { load, submit } from "../../lib/api.server";
@@ -170,61 +170,63 @@ export default function Editor({ loaderData, actionData, params }: Route.Compone
 	return (
 		<Grid>
 			<PageTitle title={heading} path={[{ label: "admin", to: "/admin" }, { label: "postings", to: "/admin/postings" }, { label: params.id }]} />
-			<Form method="post" className="form-block wide stack" key={`${type}-${params.id}`}>
-				{type === "journals" && (
-					<FormField label="Project" name="projectId" error={errors.projectId}>
-						<NativeSelect id="projectId" name="projectId" defaultValue={posting?.projectId} required>
-							{projects.map((project) => (
-								<NativeSelectOption key={project.id} value={project.id}>
-									{project.title}
+			<Panel>
+				<Form method="post" className="form-block wide stack" key={`${type}-${params.id}`}>
+					{type === "journals" && (
+						<FormField label="Project" name="projectId" error={errors.projectId}>
+							<NativeSelect id="projectId" name="projectId" defaultValue={posting?.projectId} required>
+								{projects.map((project) => (
+									<NativeSelectOption key={project.id} value={project.id}>
+										{project.title}
+									</NativeSelectOption>
+								))}
+							</NativeSelect>
+						</FormField>
+					)}
+					<FormField label="Title" name="title" defaultValue={posting?.title} error={errors.title} required maxLength={200} />
+					<FormField label="Slug" name="slug" defaultValue={posting?.slug} error={errors.slug} hint="The end of the web address. Leave empty to make one from the title." />
+					<FormField label="Description" name="description" error={errors.description}>
+						<Textarea id="description" name="description" rows={3} defaultValue={posting?.description} required={type !== "journals"} />
+					</FormField>
+					{type === "projects" ? (
+						<>
+							<FormField label="Built with" name="tech" defaultValue={posting?.tech?.join(", ")} hint="Separate with commas." error={errors.tech} />
+							<FormField label="GitHub repository" name="repo" defaultValue={posting?.repo ?? ""} placeholder="CarterHorton/portfolio" error={errors.repo} />
+							<FormField label="Live link" name="demoUrl" type="url" defaultValue={posting?.demoUrl ?? ""} error={errors.demoUrl} />
+							<FormField label="Started" name="startedAt" type="date" defaultValue={day(posting?.startedAt) ?? today} required error={errors.startedAt} />
+							<FormField label="Finished" name="endedAt" type="date" defaultValue={day(posting?.endedAt)} error={errors.endedAt} hint="Leave empty while you are still working on it." />
+						</>
+					) : (
+						<>
+							<BodyEditor initial={posting?.body ?? ""} limit={type === "journals" ? JOURNAL_LIMIT : undefined} error={errors.body} />
+							<FormField
+								label="Date"
+								name="publishedAt"
+								type="date"
+								defaultValue={day(posting?.publishedAt) ?? today}
+								required
+								error={errors.publishedAt}
+								hint="Use the original date for older posts. A future date hides the post until then."
+							/>
+						</>
+					)}
+					<FormField label="Cover picture" name="imageId" error={errors.imageId}>
+						<NativeSelect id="imageId" name="imageId" defaultValue={posting?.imageId ?? ""}>
+							<NativeSelectOption value="">None</NativeSelectOption>
+							{images.map((image) => (
+								<NativeSelectOption key={image.id} value={image.id}>
+									{image.alt || `Image ${image.id}`}
 								</NativeSelectOption>
 							))}
 						</NativeSelect>
 					</FormField>
-				)}
-				<FormField label="Title" name="title" defaultValue={posting?.title} error={errors.title} required maxLength={200} />
-				<FormField label="Slug" name="slug" defaultValue={posting?.slug} error={errors.slug} hint="The end of the web address. Leave empty to make one from the title." />
-				<FormField label="Description" name="description" error={errors.description}>
-					<Textarea id="description" name="description" rows={3} defaultValue={posting?.description} required={type !== "journals"} />
-				</FormField>
-				{type === "projects" ? (
-					<>
-						<FormField label="Built with" name="tech" defaultValue={posting?.tech?.join(", ")} hint="Separate with commas." error={errors.tech} />
-						<FormField label="GitHub repository" name="repo" defaultValue={posting?.repo ?? ""} placeholder="CarterHorton/portfolio" error={errors.repo} />
-						<FormField label="Live link" name="demoUrl" type="url" defaultValue={posting?.demoUrl ?? ""} error={errors.demoUrl} />
-						<FormField label="Started" name="startedAt" type="date" defaultValue={day(posting?.startedAt) ?? today} required error={errors.startedAt} />
-						<FormField label="Finished" name="endedAt" type="date" defaultValue={day(posting?.endedAt)} error={errors.endedAt} hint="Leave empty while you are still working on it." />
-					</>
-				) : (
-					<>
-						<BodyEditor initial={posting?.body ?? ""} limit={type === "journals" ? JOURNAL_LIMIT : undefined} error={errors.body} />
-						<FormField
-							label="Date"
-							name="publishedAt"
-							type="date"
-							defaultValue={day(posting?.publishedAt) ?? today}
-							required
-							error={errors.publishedAt}
-							hint="Use the original date for older posts. A future date hides the post until then."
-						/>
-					</>
-				)}
-				<FormField label="Cover picture" name="imageId" error={errors.imageId}>
-					<NativeSelect id="imageId" name="imageId" defaultValue={posting?.imageId ?? ""}>
-						<NativeSelectOption value="">None</NativeSelectOption>
-						{images.map((image) => (
-							<NativeSelectOption key={image.id} value={image.id}>
-								{image.alt || `Image ${image.id}`}
-							</NativeSelectOption>
-						))}
-					</NativeSelect>
-				</FormField>
-				<CheckField id="published" name="published" label="Published" defaultChecked={posting?.published} />
-				<Button disabled={busy}>
-					Save
-				</Button>
-				<Notice result={actionData as FormResult | undefined} />
-			</Form>
+					<CheckField id="published" name="published" label="Published" defaultChecked={posting?.published} />
+					<Button disabled={busy}>
+						Save
+					</Button>
+					<Notice result={actionData as FormResult | undefined} />
+				</Form>
+			</Panel>
 		</Grid>
 	);
 }

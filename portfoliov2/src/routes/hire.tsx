@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ActivityChart } from "../components/activity-chart";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProjectCard } from "../components/card";
-import { Cell, Grid } from "../components/grid";
+import { Cell, Grid, Panel } from "../components/grid";
 import { OfflineNotice } from "../components/offline-notice";
 import { PageTitle } from "../components/page-title";
 import { Tags } from "../components/tags";
@@ -51,56 +51,66 @@ export default function Hire({ loaderData: { online, projects, github, now } }: 
 				</div>
 			</PageTitle>
 
-			<h2>What I do</h2>
-			{profile.skills.map((skill) => (
-				<Cell key={skill.name} sm={4} md={4} lg={4}>
-					<Card>
-						<CardHeader>
-							<CardTitle>
-								<h3>{skill.name}</h3>
-							</CardTitle>
-							<CardDescription>{skill.summary}</CardDescription>
-						</CardHeader>
-						<CardFooter>
-							<Tags names={skill.tools} label={`Tools for ${skill.name}`} />
-						</CardFooter>
-					</Card>
-				</Cell>
-			))}
+			<Panel>
+				<h2>What I do</h2>
+				{profile.skills.map((skill) => (
+					<Cell key={skill.name} sm={4} md={4} lg={4}>
+						<Card>
+							<CardHeader>
+								<CardTitle>
+									<h3>{skill.name}</h3>
+								</CardTitle>
+								<CardDescription>{skill.summary}</CardDescription>
+							</CardHeader>
+							<CardFooter>
+								<Tags names={skill.tools} label={`Tools for ${skill.name}`} />
+							</CardFooter>
+						</Card>
+					</Cell>
+				))}
+			</Panel>
 
 			{!online && <OfflineNotice />}
-			{projects.length > 0 && <h2>Recent projects</h2>}
-			{projects.map((project) => (
-				<ProjectCard key={project.id} project={project} now={now} />
-			))}
-
-			{github && (github.activity || github.recent.length > 0) && <h2>On GitHub</h2>}
-			{github?.activity && (
-				<Cell sm={4} md={8} lg={8}>
-					<ActivityChart activity={github.activity} />
-				</Cell>
-			)}
-			{github && github.recent.length > 0 && (
-				<Cell sm={4} md={8} lg={4}>
-					<ul className="repo-list" aria-label="Recently updated repositories">
-						{github.recent.map((repo) => (
-							<li key={repo.name}>
-								<a href={repo.url}>{repo.name}</a>
-								<span>{formatAge(repo.pushedAt, now)}</span>
-							</li>
-						))}
-					</ul>
-				</Cell>
+			{projects.length > 0 && (
+				<Panel>
+					<h2>Recent projects</h2>
+					{projects.map((project) => (
+						<ProjectCard key={project.id} project={project} now={now} />
+					))}
+				</Panel>
 			)}
 
-			<Cell sm={4} md={8} lg={8}>
+			{github && (github.activity || github.recent.length > 0) && (
+				<Panel>
+					<h2>On GitHub</h2>
+					{github.activity && (
+						<Cell sm={4} md={8} lg={8}>
+							<ActivityChart activity={github.activity} />
+						</Cell>
+					)}
+					{github.recent.length > 0 && (
+						<Cell sm={4} md={8} lg={4}>
+							<ul className="repo-list" aria-label="Recently updated repositories">
+								{github.recent.map((repo) => (
+									<li key={repo.name}>
+										<a href={repo.url}>{repo.name}</a>
+										<span>{formatAge(repo.pushedAt, now)}</span>
+									</li>
+								))}
+							</ul>
+						</Cell>
+					)}
+				</Panel>
+			)}
+
+			<Panel lg={8}>
 				<section className="prose-block">
 					<h2>About me</h2>
 					{profile.about.map((paragraph) => (
 						<p key={paragraph}>{paragraph}</p>
 					))}
 				</section>
-			</Cell>
+			</Panel>
 		</Grid>
 	);
 }

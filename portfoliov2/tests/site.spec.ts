@@ -78,13 +78,16 @@ for (const colorScheme of ["light", "dark"] as const) {
 		await page.goto("/projects");
 		const ratio = await page.getByRole("heading", { level: 1 }).evaluate((heading) => {
 			const luminance = (color: string) => {
-				const [r, g, b] = color.match(/[\d.]+/g)!.slice(0, 3).map((part) => {
-					const value = Number(part) / 255;
+				const canvas = document.createElement("canvas").getContext("2d")!;
+				canvas.fillStyle = color;
+				canvas.fillRect(0, 0, 1, 1);
+				const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((part) => {
+					const value = part / 255;
 					return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 				});
 				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 			};
-			const [low, high] = [getComputedStyle(heading).color, getComputedStyle(document.body).backgroundColor].map(luminance).sort((a, b) => a - b);
+			const [low, high] = [getComputedStyle(heading).color, getComputedStyle(heading.closest(".panel")!).backgroundColor].map(luminance).sort((a, b) => a - b);
 			return (high + 0.05) / (low + 0.05);
 		});
 		expect(ratio).toBeGreaterThan(4.5);

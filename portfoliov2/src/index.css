@@ -11,6 +11,7 @@
   --grid-margin: 0rem;
   --grid-line: color-mix(in srgb, var(--foreground) 20%, transparent);
   --pad: 1rem;
+  --gap: 2rem;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --sans: "Inter Variable", system-ui, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -112,7 +113,6 @@
 
   main {
     flex: 1;
-    padding-bottom: 5rem;
   }
   main:focus {
     outline: none;
@@ -134,7 +134,7 @@
   }
   h2 {
     margin: 0;
-    padding: 3.5rem var(--pad) 1rem;
+    padding: 1.5rem var(--pad) 1rem;
     font-size: 1.4rem;
   }
   h3 {
@@ -178,22 +178,35 @@
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     margin-inline: auto;
   }
-  .grid-page > * {
+  :is(.grid-page, .panel) > * {
     grid-column: 1 / -1;
     min-width: 0;
   }
-  .grid-page > .cell {
+  :is(.grid-page, .panel) > .cell {
     grid-column: span var(--sm);
   }
   @media (min-width: 768px) {
-    .grid-page > .cell {
+    :is(.grid-page, .panel) > .cell {
       grid-column: span var(--md);
     }
   }
   @media (min-width: 1024px) {
-    .grid-page > .cell {
+    :is(.grid-page, .panel) > .cell {
       grid-column: span var(--lg);
     }
+  }
+  :is(main, footer) .grid-page {
+    row-gap: var(--gap);
+    padding-top: var(--gap);
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-content: start;
+    margin-inline: 1px;
+    overflow: clip;
+    border-radius: var(--radius);
+    background: var(--card);
   }
 
   .grid-lines,
@@ -280,8 +293,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.75rem;
-    padding: 1.75rem var(--pad);
+    padding: 1.25rem var(--pad);
     font-size: 0.9rem;
+  }
+  footer {
+    padding-bottom: var(--gap);
   }
 
   .skip-link {
@@ -299,7 +315,7 @@
   .hero {
     display: grid;
     gap: 1.5rem;
-    padding: clamp(3.5rem, 11vh, 7.5rem) var(--pad) clamp(1rem, 5vh, 3rem);
+    padding: clamp(2.5rem, 9vh, 6rem) var(--pad);
   }
   .hero h1 {
     max-width: 18ch;
@@ -314,7 +330,7 @@
   .page-title {
     display: grid;
     gap: 1rem;
-    padding: 3.5rem var(--pad) 2.5rem;
+    padding: 2rem var(--pad);
   }
   .facts {
     display: flex;
@@ -324,7 +340,7 @@
     font-size: 0.9rem;
   }
 
-  .grid-page > .cell:has(> [data-slot="card"]:only-child) > [data-slot="card"] {
+  .cell:has(> [data-slot="card"]:only-child) > [data-slot="card"] {
     height: 100%;
   }
   [data-slot="card"]::before {
@@ -339,7 +355,7 @@
     transform-origin: left;
   }
   [data-slot="card"]:has(h3 a):hover {
-    background: var(--card);
+    background: var(--muted);
   }
   [data-slot="card"]:has(h3 a):hover::before,
   [data-slot="card"]:focus-within:has(h3 a)::before {
@@ -383,7 +399,7 @@
   .search {
     display: grid;
     gap: 0.25rem;
-    padding: 0 0 1rem var(--pad);
+    padding: 1rem 0 1rem var(--pad);
     font-size: 0.9rem;
   }
   .empty {
@@ -395,14 +411,13 @@
   .form-block {
     display: grid;
     gap: 1rem;
-    padding-inline: var(--pad);
+    padding: 1.5rem var(--pad);
   }
   .prose-block {
     justify-items: start;
   }
-  .prose-block h2 {
-    padding-inline: 0;
-    padding-bottom: 0;
+  .prose-block > h2 {
+    padding: 0;
   }
   .after-article {
     padding-top: 2rem;
@@ -451,7 +466,7 @@
   .prose :not(pre) > code {
     padding: 0.15em 0.35em;
     border-radius: 4px;
-    background: var(--card);
+    background: var(--muted);
   }
   .prose pre {
     padding: 1rem 1.25rem;
@@ -538,17 +553,17 @@
   }
 
   .table-scroll {
-    padding-inline: var(--pad);
+    padding: 1.5rem var(--pad);
   }
   .table-scroll h2 {
-    padding-left: 0;
+    padding: 0 0 0.5rem;
   }
   .admin-nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 1.5rem;
-    padding: 1rem var(--pad) 0;
+    padding: 0.5rem var(--pad);
   }
   .admin-nav a[aria-current="page"] {
     color: var(--foreground);
@@ -580,16 +595,16 @@
   }
   .activity-grid span {
     border-radius: 2px;
-    background: color-mix(in srgb, var(--foreground) 10%, var(--background));
+    background: color-mix(in srgb, var(--foreground) 10%, var(--card));
   }
   .activity-grid [data-level="1"] {
-    background: color-mix(in srgb, var(--link) 40%, var(--background));
+    background: color-mix(in srgb, var(--link) 40%, var(--card));
   }
   .activity-grid [data-level="2"] {
-    background: color-mix(in srgb, var(--link) 60%, var(--background));
+    background: color-mix(in srgb, var(--link) 60%, var(--card));
   }
   .activity-grid [data-level="3"] {
-    background: color-mix(in srgb, var(--link) 80%, var(--background));
+    background: color-mix(in srgb, var(--link) 80%, var(--card));
   }
   .activity-grid [data-level="4"] {
     background: var(--link);
@@ -607,7 +622,7 @@
   .activity .table-scroll {
     max-height: 16rem;
     overflow-y: auto;
-    padding-inline: 0;
+    padding: 0;
   }
   .repo-list {
     margin: 0;

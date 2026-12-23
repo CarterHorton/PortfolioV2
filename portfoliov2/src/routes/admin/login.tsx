@@ -1,7 +1,7 @@
 import { data, Form, redirect, useNavigation } from "react-router";
 import { Button } from "@/components/ui/button";
 import { FormField, Notice } from "../../components/field";
-import { Grid } from "../../components/grid";
+import { Grid, Panel } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
 import { send } from "../../lib/api.server";
 import { privatePage } from "../../lib/seo";
@@ -26,14 +26,16 @@ export default function Login({ actionData }: Route.ComponentProps) {
 	return (
 		<Grid>
 			<PageTitle title="Sign in" path={[{ label: "admin" }]} />
-			<Form method="post" className="form-block stack">
-				<FormField label="Username" name="username" autoComplete="username" required />
-				<FormField label="Password" name="password" type="password" autoComplete="current-password" required />
-				<Button disabled={busy}>
-					Sign in
-				</Button>
-				<Notice result={actionData} />
-			</Form>
+			<Panel lg={6}>
+				<Form method="post" className="form-block stack">
+					<FormField label="Username" name="username" autoComplete="username" required />
+					<FormField label="Password" name="password" type="password" autoComplete="current-password" required />
+					<Button disabled={busy}>
+						Sign in
+					</Button>
+					<Notice result={actionData} />
+				</Form>
+			</Panel>
 		</Grid>
 	);
 }

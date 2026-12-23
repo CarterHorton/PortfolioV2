@@ -10,3 +10,8 @@ export function Cell({ sm = 4, md = 8, lg = 12, children }: CellProps) {
 	const style = { "--sm": sm, "--md": md, "--lg": lg } as CSSProperties;
 	return <div className="cell" style={style}>{children}</div>;
 }
+
+export function Panel({ sm = 4, md = 8, lg = 12, children }: CellProps) {
+	const style = { "--sm": sm, "--md": md, "--lg": lg } as CSSProperties;
+	return <div className="cell panel" style={style}>{children}</div>;
+}

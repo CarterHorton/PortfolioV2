@@ -6,7 +6,7 @@ import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestora
 import { Button } from "@/components/ui/button";
 import type { Route } from "./+types/root";
 import { Footer } from "./components/footer";
-import { Grid } from "./components/grid";
+import { Grid, Panel } from "./components/grid";
 import { Header } from "./components/header/header";
 import { PageTransition } from "./components/page-transition";
 import { PageTitle } from "./components/page-title";
@@ -103,14 +103,16 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 			<title>{problem.title}</title>
 			<Grid>
 				<PageTitle title={problem.title} path={[{ label: problem.path }]} />
-				<div className="prose-block">
-					<p>{problem.text}</p>
-					<Button asChild>
-						<Link to="/">
-							Go to the home page
-						</Link>
-					</Button>
-				</div>
+				<Panel lg={8}>
+					<div className="prose-block">
+						<p>{problem.text}</p>
+						<Button asChild>
+							<Link to="/">
+								Go to the home page
+							</Link>
+						</Button>
+					</div>
+				</Panel>
 			</Grid>
 		</Shell>
 	);

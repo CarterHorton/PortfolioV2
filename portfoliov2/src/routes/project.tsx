@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { JournalCard, Picture } from "../components/card";
-import { Grid } from "../components/grid";
+import { Grid, Panel } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { Tags } from "../components/tags";
 import { load } from "../lib/api.server";
@@ -67,27 +67,31 @@ export default function Project({ loaderData: { project, now } }: Route.Componen
 				</div>
 			</PageTitle>
 			{project.image && (
-				<div className="prose-block">
-					<Picture image={project.image} eager />
+				<Panel lg={8}>
+					<div className="prose-block">
+						<Picture image={project.image} eager />
+					</div>
+				</Panel>
+			)}
+			<Panel>
+				<div className="section-row">
+					<h2>Journals</h2>
+					{project.journals.length > 0 && (
+						<label className="search">
+							<span>Search by name</span>
+							<Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+						</label>
+					)}
 				</div>
-			)}
-			<div className="section-row">
-				<h2>Journals</h2>
-				{project.journals.length > 0 && (
-					<label className="search">
-						<span>Search by name</span>
-						<Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-					</label>
+				{journals.map((journal) => (
+					<JournalCard key={journal.id} journal={journal} projectSlug={project.slug} />
+				))}
+				{journals.length === 0 && (
+					<p className="empty" role="status">
+						{term ? `No journal is named “${search.trim()}”.` : "No journals have been written for this project yet."}
+					</p>
 				)}
-			</div>
-			{journals.map((journal) => (
-				<JournalCard key={journal.id} journal={journal} projectSlug={project.slug} />
-			))}
-			{journals.length === 0 && (
-				<p className="empty" role="status">
-					{term ? `No journal is named “${search.trim()}”.` : "No journals have been written for this project yet."}
-				</p>
-			)}
+			</Panel>
 		</Grid>
 	);
 }

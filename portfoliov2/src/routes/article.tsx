@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Picture } from "../components/card";
-import { Grid } from "../components/grid";
+import { Grid, Panel } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { Prose } from "../components/prose";
 import { load } from "../lib/api.server";
@@ -37,17 +37,19 @@ export default function ArticlePage({ loaderData: { article, html } }: Route.Com
 					<time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
 				</p>
 			</PageTitle>
-			<article className="prose-block">
-				{article.image && <Picture image={article.image} eager />}
-				<Prose html={html} />
-				<p className="after-article">
-					<Button asChild>
-						<Link to="/subscribe">
-							Get the next one by email
-						</Link>
-					</Button>
-				</p>
-			</article>
+			<Panel lg={8}>
+				<article className="prose-block">
+					{article.image && <Picture image={article.image} eager />}
+					<Prose html={html} />
+					<p className="after-article">
+						<Button asChild>
+							<Link to="/subscribe">
+								Get the next one by email
+							</Link>
+						</Button>
+					</p>
+				</article>
+			</Panel>
 		</Grid>
 	);
 }

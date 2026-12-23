@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Cell, Grid } from "../../components/grid";
+import { Cell, Grid, Panel } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
 import { load } from "../../lib/api.server";
 import { formatDate } from "../../lib/format";
@@ -88,29 +88,37 @@ export default function Statistics({ loaderData: { daily, bots, projects, pages,
 			<PageTitle title="Statistics" path={[{ label: "admin" }]}>
 				<p className="lead">The last 30 days.</p>
 			</PageTitle>
-			<Tile label="Daily visitors, added up" value={sum(daily, (day) => day.visitors)} />
-			<Tile label="Page views" value={sum(daily, (day) => day.views)} />
-			<Tile label="Robot views" value={sum(daily, (day) => day.botViews)} />
-			<Tile label="Visitors today" value={String(daily.at(-1)?.visitors ?? 0)} />
-			<h2>Visitors by day</h2>
-			<DailyVisitors days={daily} />
-			<Ranking title="Popular projects" rows={projects} empty="No project has been viewed yet." />
-			<Ranking title="Popular pages" rows={pages} empty="No page has been viewed yet." />
-			<Ranking title="Robots" rows={bots} empty="No robot has visited yet." />
-			<h2>From Cloudflare</h2>
-			{cloudflare.status === "ok" ? (
-				<>
-					<Tile label="Unique visitors, added up" value={sum(cloudflare.days, (day) => day.visitors)} />
-					<Tile label="Page views" value={sum(cloudflare.days, (day) => day.pageViews)} />
-					<Tile label="Requests" value={sum(cloudflare.days, (day) => day.requests)} />
-				</>
-			) : (
-				<p className="empty">
-					{cloudflare.status === "error"
-						? `Cloudflare did not answer: ${cloudflare.message}`
-						: "Not connected. Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID to see its numbers here."}
-				</p>
-			)}
+			<Panel>
+				<Tile label="Daily visitors, added up" value={sum(daily, (day) => day.visitors)} />
+				<Tile label="Page views" value={sum(daily, (day) => day.views)} />
+				<Tile label="Robot views" value={sum(daily, (day) => day.botViews)} />
+				<Tile label="Visitors today" value={String(daily.at(-1)?.visitors ?? 0)} />
+			</Panel>
+			<Panel>
+				<h2>Visitors by day</h2>
+				<DailyVisitors days={daily} />
+			</Panel>
+			<Panel>
+				<Ranking title="Popular projects" rows={projects} empty="No project has been viewed yet." />
+				<Ranking title="Popular pages" rows={pages} empty="No page has been viewed yet." />
+				<Ranking title="Robots" rows={bots} empty="No robot has visited yet." />
+			</Panel>
+			<Panel>
+				<h2>From Cloudflare</h2>
+				{cloudflare.status === "ok" ? (
+					<>
+						<Tile label="Unique visitors, added up" value={sum(cloudflare.days, (day) => day.visitors)} />
+						<Tile label="Page views" value={sum(cloudflare.days, (day) => day.pageViews)} />
+						<Tile label="Requests" value={sum(cloudflare.days, (day) => day.requests)} />
+					</>
+				) : (
+					<p className="empty">
+						{cloudflare.status === "error"
+							? `Cloudflare did not answer: ${cloudflare.message}`
+							: "Not connected. Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID to see its numbers here."}
+					</p>
+				)}
+			</Panel>
 		</Grid>
 	);
 }

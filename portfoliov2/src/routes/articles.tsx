@@ -1,5 +1,5 @@
 import { ArticleCard } from "../components/card";
-import { Grid } from "../components/grid";
+import { Grid, Panel } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { load } from "../lib/api.server";
 import { seo } from "../lib/seo";
@@ -15,10 +15,12 @@ export default function Articles({ loaderData: articles }: Route.ComponentProps)
 	return (
 		<Grid>
 			<PageTitle title="Articles" path={[{ label: "Articles" }]} />
-			{articles.map((article) => (
-				<ArticleCard key={article.id} article={article} />
-			))}
-			{articles.length === 0 && <p className="empty">No articles have been published yet.</p>}
+			<Panel>
+				{articles.map((article) => (
+					<ArticleCard key={article.id} article={article} />
+				))}
+				{articles.length === 0 && <p className="empty">No articles have been published yet.</p>}
+			</Panel>
 		</Grid>
 	);
 }

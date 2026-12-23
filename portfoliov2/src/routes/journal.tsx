@@ -1,5 +1,5 @@
 import { Picture } from "../components/card";
-import { Grid } from "../components/grid";
+import { Grid, Panel } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { Prose } from "../components/prose";
 import { load } from "../lib/api.server";
@@ -45,10 +45,12 @@ export default function JournalPage({ loaderData: { journal, html } }: Route.Com
 					<time dateTime={journal.publishedAt}>{formatDate(journal.publishedAt)}</time>
 				</p>
 			</PageTitle>
-			<article className="prose-block">
-				{journal.image && <Picture image={journal.image} eager />}
-				<Prose html={html} />
-			</article>
+			<Panel lg={8}>
+				<article className="prose-block">
+					{journal.image && <Picture image={journal.image} eager />}
+					<Prose html={html} />
+				</article>
+			</Panel>
 		</Grid>
 	);
 }
