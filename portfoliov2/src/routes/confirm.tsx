@@ -24,9 +24,7 @@ export default function Confirm({ loaderData: { token }, actionData }: Route.Com
 			<div className="form-block stack">
 				{actionData?.ok ? (
 					<>
-						<p className="notice" role="status">
-							You're subscribed. The next update will come to your inbox.
-						</p>
+						<Notice result={{ message: "You're subscribed. The next update will come to your inbox." }} />
 						<Button asChild variant="outline">
 							<Link to="/articles">
 								Read the articles

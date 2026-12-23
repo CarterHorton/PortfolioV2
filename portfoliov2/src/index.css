@@ -414,10 +414,6 @@
     justify-content: start;
     padding: 0 var(--pad) 1.5rem;
   }
-  form.section-row input {
-    width: auto;
-    max-width: 100%;
-  }
   .search {
     display: grid;
     gap: 0.25rem;
@@ -540,66 +536,6 @@
   }
   .form-block.wide > * {
     max-width: 100%;
-  }
-  .field {
-    display: grid;
-    gap: 0.35rem;
-    width: 100%;
-    max-width: 32rem;
-  }
-  .field.wide {
-    max-width: 100%;
-  }
-  .field label,
-  legend {
-    font-weight: 600;
-  }
-  input:not([type="checkbox"], [type="file"]),
-  textarea,
-  select {
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.55rem 0.75rem;
-    border: 1px solid var(--bar);
-    border-radius: var(--radius);
-    background: var(--background);
-    color: var(--foreground);
-    font: inherit;
-  }
-  #body {
-    font: 0.95rem/1.6 var(--mono);
-  }
-  [aria-invalid] {
-    border-color: var(--destructive);
-  }
-  fieldset {
-    display: grid;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .check {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 2.25rem;
-  }
-  .check input {
-    width: 1.15rem;
-    height: 1.15rem;
-    accent-color: var(--link);
-  }
-  .hint {
-    color: var(--muted-foreground);
-    font-size: 0.9rem;
-  }
-  .error {
-    color: var(--destructive);
-  }
-  .error:empty,
-  .notice:empty {
-    display: none;
   }
   .preview {
     width: 100%;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { JournalCard, Picture } from "../components/card";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
@@ -75,7 +76,7 @@ export default function Project({ loaderData: { project, now } }: Route.Componen
 				{project.journals.length > 0 && (
 					<label className="search">
 						<span>Search by name</span>
-						<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+						<Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
 					</label>
 				)}
 			</div>

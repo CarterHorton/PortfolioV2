@@ -1,5 +1,6 @@
 import { Form, Link, useFetcher } from "react-router";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Notice } from "../../components/field";
 import { Cell, Grid } from "../../components/grid";
@@ -49,8 +50,8 @@ function Images({ images }: { images: Image[] }) {
 		<>
 			<h2>Images</h2>
 			<fetcher.Form method="post" action="/admin/images" encType="multipart/form-data" className="section-row">
-				<input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" aria-label="Image file" required />
-				<input name="alt" placeholder="Describe the picture" aria-label="Image description" />
+				<Input type="file" className="w-auto" name="image" accept="image/jpeg,image/png,image/gif,image/webp" aria-label="Image file" required />
+				<Input name="alt" className="w-64" placeholder="Describe the picture" aria-label="Image description" />
 				<Button variant="outline" disabled={fetcher.state !== "idle"}>
 					Upload
 				</Button>

@@ -24,9 +24,7 @@ export default function Unsubscribe({ loaderData: { token }, actionData }: Route
 			<div className="form-block stack">
 				{actionData?.ok ? (
 					<>
-						<p className="notice" role="status">
-							Your email address has been deleted. You will not hear from this site again.
-						</p>
+						<Notice result={{ message: "Your email address has been deleted. You will not hear from this site again." }} />
 						<Button asChild variant="outline">
 							<Link to="/articles">
 								Read the articles

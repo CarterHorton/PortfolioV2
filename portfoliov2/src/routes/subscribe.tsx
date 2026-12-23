@@ -1,6 +1,7 @@
 import { Form, useNavigation } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Field, Notice } from "../components/field";
+import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
+import { CheckField, FormField, Notice } from "../components/field";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { load, submit } from "../lib/api.server";
@@ -39,25 +40,27 @@ export default function Subscribe({ loaderData: { projects, followed }, actionDa
 			</PageTitle>
 			<div className="form-block">
 				{actionData?.ok ? (
-					<p className="notice" role="status">
-						Check your inbox. Nothing is sent until you confirm with the link in that email.
-					</p>
+					<Notice result={{ message: "Check your inbox. Nothing is sent until you confirm with the link in that email." }} />
 				) : (
 					<Form method="post" className="stack">
-						<Field label="Email" name="email" type="email" autoComplete="email" required error={actionData?.fields?.email} />
-						<Field label="Name (optional)" name="name" autoComplete="name" maxLength={100} />
-						<fieldset>
-							<legend>Send me</legend>
-							<label className="check">
-								<input type="checkbox" name="articles" defaultChecked /> New articles
-							</label>
-							{projects.map((project) => (
-								<label className="check" key={project.id}>
-									<input type="checkbox" name="project" value={project.id} defaultChecked={project.id === followed} />
-									Journals from {project.title}
-								</label>
-							))}
-						</fieldset>
+						<FormField label="Email" name="email" type="email" autoComplete="email" required error={actionData?.fields?.email} />
+						<FormField label="Name (optional)" name="name" autoComplete="name" maxLength={100} />
+						<FieldSet>
+							<FieldLegend variant="label">Send me</FieldLegend>
+							<FieldGroup className="gap-0">
+								<CheckField id="articles" name="articles" label="New articles" defaultChecked />
+								{projects.map((project) => (
+									<CheckField
+										key={project.id}
+										id={`project-${project.id}`}
+										name="project"
+										value={project.id}
+										label={`Journals from ${project.title}`}
+										defaultChecked={project.id === followed}
+									/>
+								))}
+							</FieldGroup>
+						</FieldSet>
 						<Button disabled={busy}>
 							{busy ? "Signing up…" : "Sign up"}
 						</Button>

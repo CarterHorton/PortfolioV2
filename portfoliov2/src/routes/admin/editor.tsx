@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { data, Form, redirect, useFetcher, useNavigation } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Field, Notice } from "../../components/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { CheckField, FormField, Notice } from "../../components/field";
 import { Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
 import { Prose } from "../../components/prose";
@@ -104,22 +107,22 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 	}
 
 	return (
-		<div className="field wide">
-			<label htmlFor="body">Text (Markdown)</label>
-			<textarea id="body" name="body" ref={area} rows={18} required value={body} onChange={(event) => setBody(event.target.value)} />
+		<Field className="max-w-none">
+			<FieldLabel htmlFor="body">Text (Markdown)</FieldLabel>
+			<Textarea id="body" name="body" className="min-h-96 font-mono" ref={area} required value={body} onChange={(event) => setBody(event.target.value)} />
 			{limit && (
-				<p className={body.trim().length > limit ? "error" : "hint"}>
+				<FieldDescription className={body.trim().length > limit ? "text-destructive" : undefined}>
 					{body.trim().length} of {limit} characters
-				</p>
+				</FieldDescription>
 			)}
-			{error && <p className="error">{error}</p>}
+			{error && <FieldError>{error}</FieldError>}
 			<div className="actions">
 				<Button asChild variant="outline">
 					<label>
 						Load a .md file
 						<input
 							type="file"
-							className="visually-hidden"
+							className="sr-only"
 							accept=".md,.markdown,text/markdown,text/plain"
 							onChange={async (event) => {
 								const file = event.target.files?.[0];
@@ -133,7 +136,7 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 						Insert a picture
 						<input
 							type="file"
-							className="visually-hidden"
+							className="sr-only"
 							accept="image/jpeg,image/png,image/gif,image/webp"
 							onChange={(event) => {
 								const file = event.target.files?.[0];
@@ -153,7 +156,7 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 					<Prose html={preview.data.html} />
 				</section>
 			)}
-		</div>
+		</Field>
 	);
 }
 
@@ -169,33 +172,33 @@ export default function Editor({ loaderData, actionData, params }: Route.Compone
 			<PageTitle title={heading} path={[{ label: "admin", to: "/admin" }, { label: "postings", to: "/admin/postings" }, { label: params.id }]} />
 			<Form method="post" className="form-block wide stack" key={`${type}-${params.id}`}>
 				{type === "journals" && (
-					<Field label="Project" name="projectId" error={errors.projectId}>
-						<select id="projectId" name="projectId" defaultValue={posting?.projectId} required>
+					<FormField label="Project" name="projectId" error={errors.projectId}>
+						<NativeSelect id="projectId" name="projectId" defaultValue={posting?.projectId} required>
 							{projects.map((project) => (
-								<option key={project.id} value={project.id}>
+								<NativeSelectOption key={project.id} value={project.id}>
 									{project.title}
-								</option>
+								</NativeSelectOption>
 							))}
-						</select>
-					</Field>
+						</NativeSelect>
+					</FormField>
 				)}
-				<Field label="Title" name="title" defaultValue={posting?.title} error={errors.title} required maxLength={200} />
-				<Field label="Slug" name="slug" defaultValue={posting?.slug} error={errors.slug} hint="The end of the web address. Leave empty to make one from the title." />
-				<Field label="Description" name="description" error={errors.description}>
-					<textarea id="description" name="description" rows={3} defaultValue={posting?.description} required={type !== "journals"} />
-				</Field>
+				<FormField label="Title" name="title" defaultValue={posting?.title} error={errors.title} required maxLength={200} />
+				<FormField label="Slug" name="slug" defaultValue={posting?.slug} error={errors.slug} hint="The end of the web address. Leave empty to make one from the title." />
+				<FormField label="Description" name="description" error={errors.description}>
+					<Textarea id="description" name="description" rows={3} defaultValue={posting?.description} required={type !== "journals"} />
+				</FormField>
 				{type === "projects" ? (
 					<>
-						<Field label="Built with" name="tech" defaultValue={posting?.tech?.join(", ")} hint="Separate with commas." error={errors.tech} />
-						<Field label="GitHub repository" name="repo" defaultValue={posting?.repo ?? ""} placeholder="CarterHorton/portfolio" error={errors.repo} />
-						<Field label="Live link" name="demoUrl" type="url" defaultValue={posting?.demoUrl ?? ""} error={errors.demoUrl} />
-						<Field label="Started" name="startedAt" type="date" defaultValue={day(posting?.startedAt) ?? today} required error={errors.startedAt} />
-						<Field label="Finished" name="endedAt" type="date" defaultValue={day(posting?.endedAt)} error={errors.endedAt} hint="Leave empty while you are still working on it." />
+						<FormField label="Built with" name="tech" defaultValue={posting?.tech?.join(", ")} hint="Separate with commas." error={errors.tech} />
+						<FormField label="GitHub repository" name="repo" defaultValue={posting?.repo ?? ""} placeholder="CarterHorton/portfolio" error={errors.repo} />
+						<FormField label="Live link" name="demoUrl" type="url" defaultValue={posting?.demoUrl ?? ""} error={errors.demoUrl} />
+						<FormField label="Started" name="startedAt" type="date" defaultValue={day(posting?.startedAt) ?? today} required error={errors.startedAt} />
+						<FormField label="Finished" name="endedAt" type="date" defaultValue={day(posting?.endedAt)} error={errors.endedAt} hint="Leave empty while you are still working on it." />
 					</>
 				) : (
 					<>
 						<BodyEditor initial={posting?.body ?? ""} limit={type === "journals" ? JOURNAL_LIMIT : undefined} error={errors.body} />
-						<Field
+						<FormField
 							label="Date"
 							name="publishedAt"
 							type="date"
@@ -206,19 +209,17 @@ export default function Editor({ loaderData, actionData, params }: Route.Compone
 						/>
 					</>
 				)}
-				<Field label="Cover picture" name="imageId" error={errors.imageId}>
-					<select id="imageId" name="imageId" defaultValue={posting?.imageId ?? ""}>
-						<option value="">None</option>
+				<FormField label="Cover picture" name="imageId" error={errors.imageId}>
+					<NativeSelect id="imageId" name="imageId" defaultValue={posting?.imageId ?? ""}>
+						<NativeSelectOption value="">None</NativeSelectOption>
 						{images.map((image) => (
-							<option key={image.id} value={image.id}>
+							<NativeSelectOption key={image.id} value={image.id}>
 								{image.alt || `Image ${image.id}`}
-							</option>
+							</NativeSelectOption>
 						))}
-					</select>
-				</Field>
-				<label className="check">
-					<input type="checkbox" name="published" defaultChecked={posting?.published} /> Published
-				</label>
+					</NativeSelect>
+				</FormField>
+				<CheckField id="published" name="published" label="Published" defaultChecked={posting?.published} />
 				<Button disabled={busy}>
 					Save
 				</Button>
