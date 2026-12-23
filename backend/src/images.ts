@@ -7,10 +7,10 @@ import sharp from 'sharp'
 import { z } from 'zod'
 import type { Pool } from './db.ts'
 import { HttpError } from './errors.ts'
+import { rowId } from './ids.ts'
 
 const ALLOWED = new Set(['jpeg', 'png', 'gif', 'webp'])
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } })
-const id = z.coerce.number().int().positive()
 
 async function storeAsWebp(input: Buffer, uploadDir: string) {
   const options = { limitInputPixels: 60_000_000 }
@@ -37,7 +37,7 @@ async function storeAsWebp(input: Buffer, uploadDir: string) {
 export function publicImageRoutes(pool: Pool, uploadDir: string): Router {
   const router = Router()
   router.get('/:id', async (req, res) => {
-    const { rows } = await pool.query('SELECT filename FROM images WHERE id = $1', [id.parse(req.params.id)])
+    const { rows } = await pool.query('SELECT filename FROM images WHERE id = $1', [rowId.parse(req.params.id)])
     if (!rows[0]) throw new HttpError(404, 'Image not found.')
     res.set('X-Content-Type-Options', 'nosniff')
     res.sendFile(rows[0].filename, { root: resolve(uploadDir), maxAge: '1y', immutable: true })
@@ -65,7 +65,7 @@ export function adminImageRoutes(pool: Pool, uploadDir: string): Router {
   })
 
   router.delete('/:id', async (req, res) => {
-    const { rows } = await pool.query('DELETE FROM images WHERE id = $1 RETURNING filename', [id.parse(req.params.id)])
+    const { rows } = await pool.query('DELETE FROM images WHERE id = $1 RETURNING filename', [rowId.parse(req.params.id)])
     if (!rows[0]) throw new HttpError(404, 'Image not found.')
     await rm(join(uploadDir, rows[0].filename), { force: true })
     res.status(204).end()

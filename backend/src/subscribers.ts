@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { hashToken, newToken } from './auth.ts'
 import { type Pool, transaction } from './db.ts'
 import { HttpError } from './errors.ts'
+import { rowId } from './ids.ts'
 import { type Email, MAX_BATCH, type Mailer } from './mailer.ts'
 
 const escapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
@@ -31,7 +32,7 @@ const signup = z.object({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address.')),
   name: z.string().trim().max(100).default(''),
   articles: z.boolean().default(true),
-  projectIds: z.array(z.number().int().positive()).max(100).default([]),
+  projectIds: z.array(rowId).max(100).default([]),
 })
 const tokenInput = z.object({ token: z.string().min(1).max(200) })
 
@@ -108,7 +109,7 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
 
 type Announcement = { title: string; description: string; url: string; recipients: string; key: number }
 
-async function claim(pool: Pool, type: 'articles' | 'journals', rowId: number, siteUrl: string): Promise<Announcement> {
+async function claim(pool: Pool, type: 'articles' | 'journals', postingId: number, siteUrl: string): Promise<Announcement> {
   const query =
     type === 'articles'
       ? `UPDATE articles SET notified_at = now()
@@ -119,7 +120,7 @@ async function claim(pool: Pool, type: 'articles' | 'journals', rowId: number, s
            AND j.published AND p.published AND j.published_at <= now()
          RETURNING p.id AS key, p.title || ': ' || j.title AS title, j.description,
                    '/projects/' || p.slug || '/journals/' || j.slug AS path`
-  const { rows } = await pool.query(query, [rowId])
+  const { rows } = await pool.query(query, [postingId])
   if (!rows[0]) throw new HttpError(409, 'This is not published yet, or subscribers were already told about it.')
   return {
     ...rows[0],
@@ -133,7 +134,7 @@ async function claim(pool: Pool, type: 'articles' | 'journals', rowId: number, s
 
 export function adminSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: string): Router {
   const router = Router()
-  const target = z.object({ type: z.enum(['articles', 'journals']), id: z.coerce.number().int().positive() })
+  const target = z.object({ type: z.enum(['articles', 'journals']), id: rowId })
 
   router.get('/subscribers', async (_req, res) => {
     const { rows } = await pool.query(
@@ -146,9 +147,7 @@ export function adminSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: strin
   })
 
   router.delete('/subscribers/:id', async (req, res) => {
-    const { rowCount } = await pool.query('DELETE FROM subscribers WHERE id = $1', [
-      z.coerce.number().int().positive().parse(req.params.id),
-    ])
+    const { rowCount } = await pool.query('DELETE FROM subscribers WHERE id = $1', [rowId.parse(req.params.id)])
     if (!rowCount) throw new HttpError(404, 'Subscriber not found.')
     res.status(204).end()
   })

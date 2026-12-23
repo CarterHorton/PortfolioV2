@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { type Pool, type Queryable, transaction } from './db.ts'
 import { HttpError } from './errors.ts'
 import type { GitHub } from './github.ts'
+import { rowId } from './ids.ts'
 
 export const JOURNAL_LIMIT = 2000
 
@@ -17,7 +18,6 @@ export function slugify(title: string): string {
     .replace(/-+$/, '')
 }
 
-const id = z.coerce.number().int().positive()
 const title = z.string().trim().min(1, 'Add a title.').max(200)
 const slug = z
   .string()
@@ -26,7 +26,7 @@ const slug = z
   .max(80)
   .default('')
 const description = z.string().trim().min(1, 'Add a description.').max(1000)
-const imageId = id.nullable().default(null)
+const imageId = rowId.nullable().default(null)
 const published = z.boolean().default(false)
 const date = z.coerce.date()
 const webUrl = z.url({ protocol: /^https?$/, message: 'Use a full http or https link.' })
@@ -58,7 +58,7 @@ const projectInput = z
 
 const journalInput = z
   .object({
-    projectId: id,
+    projectId: rowId,
     title,
     slug,
     description: z.string().trim().max(500).default(''),
@@ -136,12 +136,12 @@ const resources: Record<string, Resource> = {
   },
 }
 
-async function linkImages(db: Queryable, resource: Resource, rowId: number, body: string): Promise<void> {
+async function linkImages(db: Queryable, resource: Resource, postingId: number, body: string): Promise<void> {
   if (!resource.imageLinks) return
   const { table, column } = resource.imageLinks
   const ids = [...body.matchAll(/\/api\/images\/(\d{1,9})\b/g)].map((match) => Number(match[1]))
-  await db.query(`DELETE FROM ${table} WHERE ${column} = $1`, [rowId])
-  await db.query(`INSERT INTO ${table} (${column}, image_id) SELECT $1, id FROM images WHERE id = ANY($2)`, [rowId, ids])
+  await db.query(`DELETE FROM ${table} WHERE ${column} = $1`, [postingId])
+  await db.query(`INSERT INTO ${table} (${column}, image_id) SELECT $1, id FROM images WHERE id = ANY($2)`, [postingId, ids])
 }
 
 function selectList(resource: Resource): string {
@@ -164,7 +164,7 @@ export function adminContentRoutes(pool: Pool): Router {
     })
 
     router.get(`/${path}/:id`, async (req, res) => {
-      const { rows } = await pool.query(`SELECT ${selectList(resource)} FROM ${table} WHERE id = $1`, [id.parse(req.params.id)])
+      const { rows } = await pool.query(`SELECT ${selectList(resource)} FROM ${table} WHERE id = $1`, [rowId.parse(req.params.id)])
       if (!rows[0]) throw new HttpError(404, 'Not found.')
       res.json(rows[0])
     })
@@ -184,23 +184,23 @@ export function adminContentRoutes(pool: Pool): Router {
     })
 
     router.put(`/${path}/:id`, async (req, res) => {
-      const rowId = id.parse(req.params.id)
+      const postingId = rowId.parse(req.params.id)
       const data = input.parse(req.body)
       const updated = await transaction(pool, async (client) => {
         const assignments = names.map((name, index) => `${name} = $${index + 2}`).join(', ')
         const { rows } = await client.query(
           `UPDATE ${table} SET ${assignments}, updated_at = now() WHERE id = $1 RETURNING id, slug`,
-          [rowId, ...valuesOf(data)],
+          [postingId, ...valuesOf(data)],
         )
         if (!rows[0]) throw new HttpError(404, 'Not found.')
-        await linkImages(client, resource, rowId, String(data.body ?? ''))
+        await linkImages(client, resource, postingId, String(data.body ?? ''))
         return rows[0]
       })
       res.json(updated)
     })
 
     router.delete(`/${path}/:id`, async (req, res) => {
-      const { rowCount } = await pool.query(`DELETE FROM ${table} WHERE id = $1`, [id.parse(req.params.id)])
+      const { rowCount } = await pool.query(`DELETE FROM ${table} WHERE id = $1`, [rowId.parse(req.params.id)])
       if (!rowCount) throw new HttpError(404, 'Not found.')
       res.status(204).end()
     })
