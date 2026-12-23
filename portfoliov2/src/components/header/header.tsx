@@ -1,6 +1,10 @@
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 import { profile } from "../../lib/profile";
 import { Grid } from "../grid";
+
+const links = [
+	{ to: "/projects", label: "Projects" },
+];
 
 export function Header() {
 	return (
@@ -10,6 +14,13 @@ export function Header() {
 					<Link className="wordmark" to="/">
 						{profile.name}
 					</Link>
+					<nav aria-label="Main">
+						{links.map((link) => (
+							<NavLink key={link.to} to={link.to}>
+								{link.label}
+							</NavLink>
+						))}
+					</nav>
 				</div>
 			</Grid>
 		</header>

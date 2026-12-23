@@ -1,9 +1,10 @@
 import type { MetaDescriptor } from "react-router";
 import { profile, SITE_URL } from "./profile";
+import type { Image } from "./types";
 
-type Page = { title?: string; description: string; path: string; type?: "website" | "article"; jsonLd?: object };
+type Page = { title?: string; description: string; path: string; image?: Image | null; type?: "website" | "article"; jsonLd?: object };
 
-export function seo({ title, description, path, type = "website", jsonLd }: Page): MetaDescriptor[] {
+export function seo({ title, description, path, image, type = "website", jsonLd }: Page): MetaDescriptor[] {
 	const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.role}`;
 	const url = SITE_URL + path;
 	return [
@@ -14,6 +15,7 @@ export function seo({ title, description, path, type = "website", jsonLd }: Page
 		{ property: "og:description", content: description },
 		{ property: "og:url", content: url },
 		{ property: "og:type", content: type },
+		...(image ? [{ property: "og:image", content: `${SITE_URL}/api/images/${image.id}` }] : []),
 		...(jsonLd ? [{ "script:ld+json": { "@context": "https://schema.org", ...jsonLd } }] : []),
 	];
 }

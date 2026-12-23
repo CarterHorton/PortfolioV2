@@ -1,0 +1,36 @@
+import { data } from "react-router";
+
+const API_URL = process.env.API_URL ?? "http://localhost:3000";
+
+type Options = { method?: string; body?: unknown };
+
+export function send(path: string, request: Request, { method = "GET", body }: Options = {}): Promise<Response> {
+	const headers = new Headers();
+	for (const name of ["cookie", "x-forwarded-for"]) {
+		const value = request.headers.get(name);
+		if (value) headers.set(name, value);
+	}
+	const isForm = body instanceof FormData;
+	if (body !== undefined && !isForm) headers.set("Content-Type", "application/json");
+	return fetch(API_URL + path, {
+		method,
+		headers,
+		body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
+		signal: AbortSignal.timeout(30_000),
+	});
+}
+
+export async function load<T>(path: string, request: Request): Promise<T> {
+	let response: Response;
+	try {
+		response = await send(path, request);
+	} catch (error) {
+		console.error(error);
+		throw data("The server behind this page is not answering. Please try again in a minute.", { status: 503 });
+	}
+	if (!response.ok) {
+		const { error } = await response.json();
+		throw data(error, { status: response.status });
+	}
+	return response.json();
+}
