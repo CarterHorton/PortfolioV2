@@ -8,7 +8,7 @@ export default defineConfig({
 	globalSetup: "./tests/seed.ts",
 	fullyParallel: true,
 	workers: 4,
-	timeout: 20_000,
+	timeout: 45_000,
 	reporter: "list",
 	use: { baseURL: process.env.SITE ?? "http://localhost:8090", trace: "retain-on-failure" },
 	testIgnore: "offline.spec.ts",

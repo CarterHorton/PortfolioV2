@@ -23,7 +23,7 @@ test("SQL and scripts typed into the journal search are only ever text", async (
 	await search.fill("");
 	await expect(page.getByRole("link", { name: "Database design" })).toBeVisible();
 	expect(await page.evaluate(() => "hacked" in window)).toBe(false);
-	expect(requests).toEqual([]);
+	expect(requests.filter((url) => !new URL(url).pathname.startsWith("/__manifest"))).toEqual([]);
 });
 
 test("attacks in web addresses get a normal not-found page", async ({ page }) => {

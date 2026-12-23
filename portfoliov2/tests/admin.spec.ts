@@ -25,8 +25,9 @@ test("signed-out visitors are sent to the sign-in page", async ({ page }) => {
 });
 
 test("the admin writes, previews, publishes, edits and deletes an article", async ({ page }, { project }) => {
-	const title = `Written in ${project.name}`;
-	const slug = `written-in-${project.name}`;
+	const run = Date.now();
+	const title = `Written in ${project.name} ${run}`;
+	const slug = `written-in-${project.name}-${run}`;
 	await signIn(page);
 	await page.goto("/admin/postings/articles/new");
 	await page.getByLabel("Title").fill(title);
