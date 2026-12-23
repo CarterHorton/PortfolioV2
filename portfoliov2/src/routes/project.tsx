@@ -1,10 +1,11 @@
-import { Picture } from "../components/card";
+import { useState } from "react";
+import { JournalCard, Picture } from "../components/card";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { load } from "../lib/api.server";
 import { formatAge, formatDate } from "../lib/format";
 import { seo } from "../lib/seo";
-import type { Project as ProjectData } from "../lib/types";
+import type { ProjectWithJournals } from "../lib/types";
 import type { Route } from "./+types/project";
 
 export const meta: Route.MetaFunction = ({ loaderData }) =>
@@ -18,11 +19,14 @@ export const meta: Route.MetaFunction = ({ loaderData }) =>
 		: [];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-	const project = await load<ProjectData>(`/api/projects/${encodeURIComponent(params.slug)}`, request);
+	const project = await load<ProjectWithJournals>(`/api/projects/${encodeURIComponent(params.slug)}`, request);
 	return { project, now: Date.now() };
 }
 
 export default function Project({ loaderData: { project, now } }: Route.ComponentProps) {
+	const [search, setSearch] = useState("");
+	const term = search.trim().toLowerCase();
+	const journals = project.journals.filter((journal) => journal.title.toLowerCase().includes(term));
 	const repoUrl = project.github?.url ?? (project.repo && `https://github.com/${project.repo}`);
 
 	return (
@@ -59,6 +63,23 @@ export default function Project({ loaderData: { project, now } }: Route.Componen
 				<div className="prose-block">
 					<Picture image={project.image} eager />
 				</div>
+			)}
+			<div className="section-row">
+				<h2>Journals</h2>
+				{project.journals.length > 0 && (
+					<label className="search">
+						<span>Search by name</span>
+						<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+					</label>
+				)}
+			</div>
+			{journals.map((journal) => (
+				<JournalCard key={journal.id} journal={journal} projectSlug={project.slug} />
+			))}
+			{journals.length === 0 && (
+				<p className="empty" role="status">
+					{term ? `No journal is named “${search.trim()}”.` : "No journals have been written for this project yet."}
+				</p>
 			)}
 		</Grid>
 	);

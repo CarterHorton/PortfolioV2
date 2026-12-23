@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import type { Image, Project } from "../lib/types";
+import type { Image, JournalSummary, Project } from "../lib/types";
 import { formatAge, formatDate } from "../lib/format";
 import { Cell } from "./grid";
 
@@ -39,11 +39,27 @@ export function Card({ to, title, description, image, bare = false, children }: 
 }
 
 export function ProjectCard({ project, now, bare }: { project: Project; now: number; bare?: boolean }) {
-	const worked = project.github?.pushedAt;
+	const worked = [project.github?.pushedAt, project.latestJournalAt].filter((date) => date != null).sort().at(-1);
 	return (
 		<Card to={`/projects/${project.slug}`} title={project.title} description={project.description} image={project.image} bare={bare}>
 			<span>{project.endedAt ? `Finished ${formatDate(project.endedAt)}` : "In progress"}</span>
 			{worked && !project.endedAt && <span>Worked on {formatAge(worked, now)}</span>}
+			<span>
+				{project.journalCount} {project.journalCount === 1 ? "journal" : "journals"}
+			</span>
+		</Card>
+	);
+}
+
+export function JournalCard({ journal, projectSlug }: { journal: JournalSummary; projectSlug: string }) {
+	return (
+		<Card
+			to={`/projects/${projectSlug}/journals/${journal.slug}`}
+			title={journal.title}
+			description={journal.description}
+			image={journal.image}
+		>
+			<time dateTime={journal.publishedAt}>{formatDate(journal.publishedAt)}</time>
 		</Card>
 	);
 }

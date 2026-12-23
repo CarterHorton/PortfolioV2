@@ -384,6 +384,21 @@ img {
   display: block;
   border-radius: var(--radius);
 }
+
+.section-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-right: var(--pad);
+}
+.search {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0 0 1rem var(--pad);
+  font-size: 0.9rem;
+}
 .empty {
   padding: 1rem var(--pad);
   color: var(--secondary);
@@ -400,6 +415,92 @@ img {
 .prose-block h2 {
   padding-inline: 0;
   padding-bottom: 0;
+}
+
+.prose {
+  width: 100%;
+  max-width: 70ch;
+  min-width: 0;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+.prose > * {
+  margin: 0 0 1.25em;
+  max-width: none;
+}
+.prose :is(h1, h2, h3, h4) {
+  margin: 2em 0 0.6em;
+  padding: 0;
+  color: var(--text);
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose h1 {
+  font-size: 1.7rem;
+}
+.prose img {
+  border-radius: var(--radius);
+}
+.prose blockquote {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--bar);
+  color: var(--secondary);
+}
+.prose :not(pre) > code {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--surface);
+}
+.prose pre {
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--CarbonBlack);
+  color: var(--AlabasterGrey);
+  line-height: 1.6;
+  border: 1px solid var(--CharcoalBlue);
+}
+.prose pre code {
+  overflow-wrap: normal;
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #98a2b5;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-built_in,
+.hljs-type {
+  color: var(--Emerald);
+}
+.hljs-string,
+.hljs-attr,
+.hljs-number,
+.hljs-symbol {
+  color: var(--PowderBlue);
+}
+.hljs-title,
+.hljs-name {
+  color: white;
+}
+input:not([type="checkbox"], [type="file"]),
+textarea,
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--bar);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
 }
 table {
   width: 100%;

@@ -36,3 +36,12 @@ export const person = {
 	sameAs: [profile.github],
 	knowsAbout: [...new Set(profile.skills.flatMap((skill) => [skill.name, ...skill.tools]))],
 };
+
+export const posting = (type: "BlogPosting", post: { title: string; description: string; publishedAt: string }) => ({
+	"@type": type,
+	headline: post.title,
+	description: post.description,
+	datePublished: post.publishedAt,
+	dateModified: post.publishedAt,
+	author: { "@type": "Person", name: profile.name, url: SITE_URL },
+});
