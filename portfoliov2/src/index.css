@@ -190,6 +190,10 @@ img {
 .button.quiet:hover {
   border-color: var(--link);
 }
+.button:has(input:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
 .button:disabled {
   opacity: 0.6;
   cursor: default;
@@ -417,6 +421,15 @@ img {
   justify-content: space-between;
   gap: 0.5rem 1rem;
   padding-right: var(--pad);
+}
+form.section-row {
+  align-items: center;
+  justify-content: start;
+  padding: 0 var(--pad) 1.5rem;
+}
+form.section-row input {
+  width: auto;
+  max-width: 100%;
 }
 .search {
   display: grid;

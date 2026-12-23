@@ -20,6 +20,7 @@ export default [
 	route("journals", "routes/moved.ts", { id: "moved-journals" }),
 	route("admin/login", "routes/admin/login.tsx"),
 	route("admin/logout", "routes/admin/logout.ts"),
+	route("admin/images", "routes/admin/images.ts"),
 	layout("routes/admin/layout.tsx", [
 		route("admin", "routes/admin/statistics.tsx"),
 		route("admin/postings", "routes/admin/postings.tsx"),

@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { data, Form, redirect, useNavigation } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { data, Form, redirect, useFetcher, useNavigation } from "react-router";
 import { Field, Notice } from "../../components/field";
 import { Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
 import { load, submit } from "../../lib/api.server";
-import type { FormResult } from "../../lib/types";
+import type { FormResult, Image } from "../../lib/types";
 import type { Route } from "./+types/editor";
 
 const JOURNAL_LIMIT = 2000;
@@ -16,6 +16,7 @@ type Posting = {
 	slug: string;
 	description: string;
 	body?: string;
+	imageId: number | null;
 	published: boolean;
 	publishedAt?: string;
 	projectId?: number;
@@ -34,11 +35,12 @@ function requireType(value: string): Type {
 export async function loader({ request, params }: Route.LoaderArgs) {
 	const type = requireType(params.type);
 	const isNew = params.id === "new";
-	const [posting, projects] = await Promise.all([
+	const [posting, projects, images] = await Promise.all([
 		isNew ? null : load<Posting>(`/api/admin/${type}/${encodeURIComponent(params.id)}`, request),
 		type === "journals" ? load<{ id: number; title: string }[]>("/api/admin/projects", request) : [],
+		load<Image[]>("/api/admin/images", request),
 	]);
-	return { type, posting, projects, today: new Date().toISOString().slice(0, 10) };
+	return { type, posting, projects, images, today: new Date().toISOString().slice(0, 10) };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -49,6 +51,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 		title: text("title"),
 		slug: text("slug"),
 		description: text("description"),
+		imageId: Number(text("imageId")) || null,
 		published: form.has("published"),
 	};
 	const body =
@@ -78,11 +81,29 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 function BodyEditor({ initial, limit, error }: { initial: string; limit?: number; error?: string }) {
 	const [body, setBody] = useState(initial);
+	const area = useRef<HTMLTextAreaElement>(null);
+	const inserted = useRef<number | null>(null);
+	const upload = useFetcher<FormResult & Partial<Image>>();
+
+	useEffect(() => {
+		const image = upload.data;
+		if (upload.state !== "idle" || !image?.id || inserted.current === image.id) return;
+		inserted.current = image.id;
+		area.current?.setRangeText(`![${image.alt ?? ""}](/api/images/${image.id})`);
+		setBody(area.current?.value ?? "");
+	}, [upload.state, upload.data]);
+
+	function uploadPicture(file: File) {
+		const form = new FormData();
+		form.set("image", file);
+		form.set("alt", prompt("Describe this picture for people who cannot see it") ?? "");
+		upload.submit(form, { method: "post", action: "/admin/images", encType: "multipart/form-data" });
+	}
 
 	return (
 		<div className="field wide">
 			<label htmlFor="body">Text (Markdown)</label>
-			<textarea id="body" name="body" rows={18} required value={body} onChange={(event) => setBody(event.target.value)} />
+			<textarea id="body" name="body" ref={area} rows={18} required value={body} onChange={(event) => setBody(event.target.value)} />
 			{limit && (
 				<p className={body.trim().length > limit ? "error" : "hint"}>
 					{body.trim().length} of {limit} characters
@@ -102,13 +123,27 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 						}}
 					/>
 				</label>
+				<label className="button quiet">
+					Insert a picture
+					<input
+						type="file"
+						className="visually-hidden"
+						accept="image/jpeg,image/png,image/gif,image/webp"
+						onChange={(event) => {
+							const file = event.target.files?.[0];
+							if (file) uploadPicture(file);
+							event.target.value = "";
+						}}
+					/>
+				</label>
 			</div>
+			<Notice result={upload.data?.error ? upload.data : undefined} />
 		</div>
 	);
 }
 
 export default function Editor({ loaderData, actionData, params }: Route.ComponentProps) {
-	const { type, posting, projects, today } = loaderData;
+	const { type, posting, projects, images, today } = loaderData;
 	const busy = useNavigation().state !== "idle";
 	const errors = (actionData as FormResult | undefined)?.fields ?? {};
 	const day = (iso?: string | null) => iso?.slice(0, 10);
@@ -155,6 +190,16 @@ export default function Editor({ loaderData, actionData, params }: Route.Compone
 						/>
 					</>
 				)}
+				<Field label="Cover picture" name="imageId">
+					<select id="imageId" name="imageId" defaultValue={posting?.imageId ?? ""}>
+						<option value="">None</option>
+						{images.map((image) => (
+							<option key={image.id} value={image.id}>
+								{image.alt || `Image ${image.id}`}
+							</option>
+						))}
+					</select>
+				</Field>
 				<label className="check">
 					<input type="checkbox" name="published" defaultChecked={posting?.published} /> Published
 				</label>
