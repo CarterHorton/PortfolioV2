@@ -8,6 +8,7 @@ await migrate(pool)
 
 const app = createApp({
   pool,
+  uploadDir: config.uploadDir,
   cookieSecure: config.cookieSecure,
 })
 

@@ -2,15 +2,17 @@ import express, { type Express } from 'express'
 import { authRoutes, requireAdmin } from './auth.ts'
 import type { Pool } from './db.ts'
 import { errorHandler } from './errors.ts'
+import { adminImageRoutes, publicImageRoutes } from './images.ts'
 
 export type AppOptions = {
   pool: Pool
+  uploadDir: string
   cookieSecure: boolean
   loginAttempts?: number
 }
 
 export function createApp(options: AppOptions): Express {
-  const { pool } = options
+  const { pool, uploadDir } = options
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', 'loopback, linklocal, uniquelocal')
@@ -20,12 +22,14 @@ export function createApp(options: AppOptions): Express {
     await pool.query('SELECT 1')
     res.json({ ok: true })
   })
+  app.use('/api/images', publicImageRoutes(pool, uploadDir))
   app.use('/api/admin', authRoutes(pool, { cookieSecure: options.cookieSecure, loginAttempts: options.loginAttempts ?? 10 }))
 
   app.use('/api/admin', requireAdmin(pool))
   app.get('/api/admin/me', (_req, res) => {
     res.json({ ok: true })
   })
+  app.use('/api/admin/images', adminImageRoutes(pool, uploadDir))
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found.' })

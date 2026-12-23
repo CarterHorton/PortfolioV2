@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
 import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createApp, type AppOptions } from '../src/app.ts'
 import { setAdmin } from '../src/auth.ts'
 import { createPool, migrate } from '../src/db.ts'
@@ -16,8 +19,10 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
   const pool = createPool(url.href)
   await migrate(pool)
   await setAdmin(pool, credentials.username, credentials.password)
+  const uploadDir = await mkdtemp(join(tmpdir(), 'portfolio-uploads-'))
   const app = createApp({
     pool,
+    uploadDir,
     cookieSecure: false,
     ...overrides,
   })
@@ -52,6 +57,7 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
       await pool.end()
       await root.query(`DROP DATABASE ${name}`)
       await root.end()
+      await rm(uploadDir, { recursive: true })
     },
   }
 }

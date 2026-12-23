@@ -8,6 +8,7 @@ export function loadConfig() {
   return {
     port: Number(process.env.PORT ?? 3000),
     databaseUrl: required('DATABASE_URL'),
+    uploadDir: process.env.UPLOAD_DIR ?? 'uploads',
     cookieSecure: process.env.COOKIE_SECURE === 'true',
   }
 }

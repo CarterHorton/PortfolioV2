@@ -8,10 +8,10 @@ before(async () => { app = await startApp({ loginAttempts: 3 }) })
 after(() => app.stop())
 
 test('admin routes reject anonymous visitors', async () => {
-  for (const path of ['/me']) {
+  for (const path of ['/me', '/images']) {
     assert.equal((await app.anonymous('GET', `/api/admin${path}`)).status, 401, path)
   }
-  assert.equal((await app.anonymous('POST', '/api/admin/anything', {})).status, 401)
+  assert.equal((await app.anonymous('POST', '/api/admin/images', {})).status, 401)
 })
 
 test('the session cookie is unreadable to scripts and same-site', async () => {

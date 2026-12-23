@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from 'express'
+import multer from 'multer'
 import { ZodError } from 'zod'
 
 export class HttpError extends Error {
@@ -10,6 +11,10 @@ export class HttpError extends Error {
   }
 }
 
+const databaseErrors: Record<string, [number, string]> = {
+  '23001': [409, 'This is still in use elsewhere.'],
+}
+
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof ZodError) {
     const fields = Object.fromEntries(error.issues.map((issue) => [issue.path.join('.'), issue.message]))
@@ -18,6 +23,16 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   }
   if (error instanceof HttpError) {
     res.status(error.status).json({ error: error.message })
+    return
+  }
+  if (error instanceof multer.MulterError) {
+    const tooLarge = error.code === 'LIMIT_FILE_SIZE'
+    res.status(tooLarge ? 413 : 400).json({ error: tooLarge ? 'Images must be under 10 MB.' : error.message })
+    return
+  }
+  const known = databaseErrors[error?.code]
+  if (known) {
+    res.status(known[0]).json({ error: known[1] })
     return
   }
   if (error?.expose && error.status) {
