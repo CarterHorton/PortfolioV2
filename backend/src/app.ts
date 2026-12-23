@@ -1,5 +1,6 @@
 import express, { type Express } from 'express'
 import { authRoutes, requireAdmin } from './auth.ts'
+import { adminContentRoutes, publicContentRoutes } from './content.ts'
 import type { Pool } from './db.ts'
 import { errorHandler } from './errors.ts'
 import { adminImageRoutes, publicImageRoutes } from './images.ts'
@@ -23,6 +24,7 @@ export function createApp(options: AppOptions): Express {
     res.json({ ok: true })
   })
   app.use('/api/images', publicImageRoutes(pool, uploadDir))
+  app.use('/api', publicContentRoutes(pool))
   app.use('/api/admin', authRoutes(pool, { cookieSecure: options.cookieSecure, loginAttempts: options.loginAttempts ?? 10 }))
 
   app.use('/api/admin', requireAdmin(pool))
@@ -30,6 +32,7 @@ export function createApp(options: AppOptions): Express {
     res.json({ ok: true })
   })
   app.use('/api/admin/images', adminImageRoutes(pool, uploadDir))
+  app.use('/api/admin', adminContentRoutes(pool))
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found.' })

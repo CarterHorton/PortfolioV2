@@ -63,3 +63,4 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
 }
 
 export type TestApp = Awaited<ReturnType<typeof startApp>>
+export const project = (extra = {}) => ({ title: 'Portfolio V2', description: 'A rebuild.', published: true, ...extra })

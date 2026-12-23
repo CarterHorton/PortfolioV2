@@ -12,7 +12,9 @@ export class HttpError extends Error {
 }
 
 const databaseErrors: Record<string, [number, string]> = {
+  '23505': [409, 'That slug is already in use.'],
   '23001': [409, 'This is still in use elsewhere.'],
+  '23503': [409, 'Something this refers to is missing, or is still in use elsewhere.'],
 }
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
