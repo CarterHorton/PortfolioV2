@@ -1,11 +1,13 @@
 import rehypeHighlight from "rehype-highlight";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 
-const processor = unified().use(remarkParse).use(remarkGfm).use(remarkRehype).use(rehypeHighlight).use(rehypeStringify).freeze();
+const schema = { ...defaultSchema, clobberPrefix: "" };
+const processor = unified().use(remarkParse).use(remarkGfm).use(remarkRehype).use(rehypeSanitize, schema).use(rehypeHighlight).use(rehypeStringify).freeze();
 
 export async function renderMarkdown(source: string): Promise<string> {
 	return String(await processor.process(source));
