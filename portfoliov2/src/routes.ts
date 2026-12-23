@@ -26,6 +26,7 @@ export default [
 		route("admin", "routes/admin/statistics.tsx"),
 		route("admin/postings", "routes/admin/postings.tsx"),
 		route("admin/postings/:type/:id", "routes/admin/editor.tsx"),
+		route("admin/users", "routes/admin/users.tsx"),
 	]),
 	route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

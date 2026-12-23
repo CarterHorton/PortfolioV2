@@ -17,6 +17,7 @@ export default function AdminLayout() {
 						Statistics
 					</NavLink>
 					<NavLink to="/admin/postings">Postings</NavLink>
+					<NavLink to="/admin/users">Users</NavLink>
 					<Form method="post" action="/admin/logout">
 						<button className="link-button">Sign out</button>
 					</Form>
