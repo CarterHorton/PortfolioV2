@@ -487,6 +487,15 @@
   .prose td code {
     white-space: nowrap;
   }
+  .prose .task-list-item {
+    list-style: none;
+  }
+  .prose .task-list-item input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0 0.5rem 0 -1.5rem;
+    vertical-align: -0.15em;
+  }
   .hljs-comment,
   .hljs-quote {
     color: #98a2b5;

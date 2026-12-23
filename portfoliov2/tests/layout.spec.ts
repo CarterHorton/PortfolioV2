@@ -44,3 +44,11 @@ test("table rows in an article are separated, and code in a cell stays on one li
 		expect(await code.evaluate((element) => element.getClientRects().length)).toBe(1);
 	}
 });
+
+test("a task list shows checkboxes in place of bullets", async ({ page }) => {
+	await page.goto("/articles/hosting-at-home");
+	const tasks = page.locator(".prose .task-list-item");
+	await expect(tasks).toHaveCount(2);
+	for (const task of await tasks.all()) await expect(task).toHaveCSS("list-style-type", "none");
+	await expect(tasks.first().getByRole("checkbox")).toBeChecked();
+});
