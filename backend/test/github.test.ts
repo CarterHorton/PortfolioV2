@@ -19,3 +19,13 @@ test('external data is fetched once an hour and stale data outlives an outage', 
   time += 6 * 60 * 1000
   assert.equal(await load(), 3)
 })
+
+test('a slow service holds a page up only briefly, then its answer is used', async () => {
+  let answer = (_value: string) => {}
+  const load = cached(() => new Promise<string>((resolve) => { answer = resolve }), 'nothing yet', Date.now, 50)
+  const started = performance.now()
+  assert.equal(await load(), 'nothing yet')
+  assert.ok(performance.now() - started < 1000)
+  answer('ready')
+  assert.equal(await load(), 'ready')
+})

@@ -25,8 +25,9 @@ type RepoResponse = {
 }
 
 const HOUR = 60 * 60 * 1000
+const LONGEST_WAIT = 1500
 
-export function cached<T>(load: () => Promise<T>, fallback: T, now: () => number = Date.now): () => Promise<T> {
+export function cached<T>(load: () => Promise<T>, fallback: T, now: () => number = Date.now, longestWait = LONGEST_WAIT): () => Promise<T> {
   let value = fallback
   let freshUntil = 0
   let pending: Promise<T> | undefined
@@ -47,7 +48,11 @@ export function cached<T>(load: () => Promise<T>, fallback: T, now: () => number
         pending = undefined
         return value
       })
-    return pending
+    let timer: NodeJS.Timeout
+    const giveUp = new Promise<T>((resolve) => {
+      timer = setTimeout(() => resolve(value), longestWait)
+    })
+    return Promise.race([pending, giveUp]).finally(() => clearTimeout(timer))
   }
 }
 
@@ -71,7 +76,7 @@ export function createGitHub(username: string, token?: string): GitHub {
   }
 
   async function request(path: string, init?: RequestInit) {
-    const response = await fetch(`https://api.github.com${path}`, { ...init, headers, signal: AbortSignal.timeout(4000) })
+    const response = await fetch(`https://api.github.com${path}`, { ...init, headers, signal: AbortSignal.timeout(10_000) })
     if (!response.ok) throw new Error(`GitHub ${path} returned ${response.status}`)
     return response.json()
   }
