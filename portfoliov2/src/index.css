@@ -10,6 +10,7 @@
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --sans: "Inter Variable", system-ui, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --slant: 17.633vw;
   color-scheme: light dark;
 
   @media (prefers-color-scheme: dark) {
@@ -118,7 +119,8 @@ img {
 }
 
 .grid-page,
-.grid-lines {
+.grid-lines,
+.transition-lines {
   width: min(100% - 2 * var(--grid-margin), var(--grid-max));
 }
 .grid-page {
@@ -144,7 +146,8 @@ img {
   }
 }
 
-.grid-lines {
+.grid-lines,
+.transition-lines {
   inset-block: 0;
   left: 50%;
   translate: -50%;
@@ -639,13 +642,36 @@ td {
   white-space: nowrap;
 }
 
-.visually-hidden {
+.visually-hidden,
+.transition-status {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.transition-panel {
+  position: fixed;
+  z-index: 10;
+  top: calc(-1 * var(--slant));
+  left: 0;
+  width: 100%;
+  height: calc(100lvh + 2 * var(--slant));
+  display: none;
+  place-items: center;
+  background: var(--bg);
+  clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 calc(100% - var(--slant)));
+}
+.transition-lines {
+  position: absolute;
+}
+.transition-triangle {
+  width: 4.5rem;
+  opacity: 0;
+  fill: var(--link);
+  transform-origin: 50% 50%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -656,5 +682,66 @@ td {
       background-color 0.35s var(--ease-out),
       border-color 0.35s var(--ease-out),
       scale 0.6s var(--ease-out);
+  }
+  [data-phase="cover"] .transition-panel {
+    display: grid;
+    animation: drop-in 0.5s var(--ease-out) both;
+  }
+  [data-phase="reveal"] .transition-panel {
+    display: grid;
+    pointer-events: none;
+    animation: drop-out 0.6s var(--ease-out) forwards;
+  }
+  [data-phase="cover"] .transition-triangle {
+    animation:
+      appear 0.15s 0.55s forwards,
+      hop 1s 0.55s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-phase="cover"] .transition-status {
+    width: auto;
+    height: auto;
+    clip-path: none;
+    position: fixed;
+    z-index: 10;
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    background: var(--CharcoalBlue);
+    color: var(--AlabasterGrey);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes drop-out {
+  to {
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hop {
+  0% {
+    transform: translateY(0) rotate(0);
+    animation-timing-function: cubic-bezier(0.16, 0.8, 0.3, 1);
+  }
+  50% {
+    transform: translateY(-4rem) rotate(120deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  85%,
+  100% {
+    transform: translateY(0) rotate(120deg);
   }
 }

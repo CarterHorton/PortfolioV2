@@ -7,7 +7,9 @@ import type { Route } from "./+types/root";
 import { Footer } from "./components/footer";
 import { Grid } from "./components/grid";
 import { Header } from "./components/header/header";
+import { PageTransition } from "./components/page-transition";
 import { PageTitle } from "./components/page-title";
+import { holdUntilCovered, setShownPath } from "./lib/transition";
 
 const securityHeaders = {
 	"X-Content-Type-Options": "nosniff",
@@ -22,6 +24,8 @@ export const middleware: Route.MiddlewareFunction[] = [
 		return response;
 	},
 ];
+
+export const clientMiddleware: Route.ClientMiddlewareFunction[] = [holdUntilCovered];
 
 export function Layout({ children }: { children: React.ReactNode }) {
 	return (
@@ -50,6 +54,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 	const firstPath = useRef(pathname);
 
 	useEffect(() => {
+		setShownPath(pathname);
 		if (firstPath.current !== pathname) main.current?.focus({ preventScroll: true });
 		firstPath.current = pathname;
 	}, [pathname]);
@@ -64,6 +69,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 				{children}
 			</main>
 			<Footer />
+			<PageTransition />
 		</>
 	);
 }
