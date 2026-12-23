@@ -10,18 +10,16 @@ import { Header } from "./components/header/header";
 import { PageTransition } from "./components/page-transition";
 import { PageTitle } from "./components/page-title";
 import { recordView } from "./lib/api.server";
+import { nonceContext } from "./lib/nonce";
+import { newNonce, securityHeaders } from "./lib/security.server";
 import { holdUntilCovered, setShownPath } from "./lib/transition";
 
-const securityHeaders = {
-	"X-Content-Type-Options": "nosniff",
-	"X-Frame-Options": "DENY",
-	"Referrer-Policy": "strict-origin-when-cross-origin",
-};
-
 export const middleware: Route.MiddlewareFunction[] = [
-	async ({ request }, next) => {
+	async ({ request, context }, next) => {
+		const nonce = newNonce();
+		context.set(nonceContext, nonce);
 		const response = await next();
-		for (const [name, value] of Object.entries(securityHeaders)) response.headers.set(name, value);
+		for (const [name, value] of Object.entries(securityHeaders(nonce))) response.headers.set(name, value);
 		const path = new URL(request.url).pathname.replace(/\.data$/, "").replace(/^\/_$/, "/");
 		const isPage = /text\/(html|x-script)/.test(response.headers.get("Content-Type") ?? "") || path.startsWith("/llms");
 		if (request.method === "GET" && response.ok && isPage && !path.startsWith("/admin")) void recordView(path, request);
