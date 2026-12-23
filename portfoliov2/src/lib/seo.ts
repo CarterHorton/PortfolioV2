@@ -37,11 +37,11 @@ export const person = {
 	knowsAbout: [...new Set(profile.skills.flatMap((skill) => [skill.name, ...skill.tools]))],
 };
 
-export const posting = (type: "BlogPosting", post: { title: string; description: string; publishedAt: string }) => ({
+export const posting = (type: "BlogPosting" | "Article", post: { title: string; description: string; publishedAt: string; updatedAt?: string }) => ({
 	"@type": type,
 	headline: post.title,
 	description: post.description,
 	datePublished: post.publishedAt,
-	dateModified: post.publishedAt,
+	dateModified: post.updatedAt ?? post.publishedAt,
 	author: { "@type": "Person", name: profile.name, url: SITE_URL },
 });

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import type { Image, JournalSummary, Project } from "../lib/types";
+import type { ArticleSummary, Image, JournalSummary, Project } from "../lib/types";
 import { formatAge, formatDate } from "../lib/format";
 import { Cell } from "./grid";
 
@@ -47,6 +47,14 @@ export function ProjectCard({ project, now, bare }: { project: Project; now: num
 			<span>
 				{project.journalCount} {project.journalCount === 1 ? "journal" : "journals"}
 			</span>
+		</Card>
+	);
+}
+
+export function ArticleCard({ article, bare }: { article: ArticleSummary; bare?: boolean }) {
+	return (
+		<Card to={`/articles/${article.slug}`} title={article.title} description={article.description} image={article.image} bare={bare}>
+			<time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
 		</Card>
 	);
 }

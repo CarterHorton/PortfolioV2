@@ -28,3 +28,6 @@ export type Project = {
 	github: Repo | null;
 };
 export type ProjectWithJournals = Project & { journals: JournalSummary[] };
+
+export type ArticleSummary = JournalSummary;
+export type Article = ArticleSummary & { body: string; updatedAt: string };

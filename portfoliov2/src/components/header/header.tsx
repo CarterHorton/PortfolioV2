@@ -4,6 +4,7 @@ import { Grid } from "../grid";
 
 const links = [
 	{ to: "/projects", label: "Projects" },
+	{ to: "/articles", label: "Articles" },
 ];
 
 export function Header() {
