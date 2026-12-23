@@ -44,3 +44,20 @@ export async function submit(path: string, request: Request, options: Options): 
 	const body = await response.json();
 	return response.ok ? { ok: true, ...body } : body;
 }
+
+export async function recordView(path: string, request: Request): Promise<void> {
+	try {
+		await fetch(`${API_URL}/internal/views`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				path: path.slice(0, 300),
+				userAgent: (request.headers.get("user-agent") ?? "").slice(0, 1000),
+				ip: (request.headers.get("x-forwarded-for") ?? "").slice(0, 100),
+			}),
+			signal: AbortSignal.timeout(3000),
+		});
+	} catch (error) {
+		console.error("Could not record a page view", error);
+	}
+}

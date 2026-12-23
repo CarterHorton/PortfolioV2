@@ -9,6 +9,7 @@ import { Grid } from "./components/grid";
 import { Header } from "./components/header/header";
 import { PageTransition } from "./components/page-transition";
 import { PageTitle } from "./components/page-title";
+import { recordView } from "./lib/api.server";
 import { holdUntilCovered, setShownPath } from "./lib/transition";
 
 const securityHeaders = {
@@ -18,9 +19,12 @@ const securityHeaders = {
 };
 
 export const middleware: Route.MiddlewareFunction[] = [
-	async (_, next) => {
+	async ({ request }, next) => {
 		const response = await next();
 		for (const [name, value] of Object.entries(securityHeaders)) response.headers.set(name, value);
+		const path = new URL(request.url).pathname.replace(/\.data$/, "").replace(/^\/_$/, "/");
+		const isPage = /text\/(html|x-script)/.test(response.headers.get("Content-Type") ?? "") || path.startsWith("/llms");
+		if (request.method === "GET" && response.ok && isPage && !path.startsWith("/admin")) void recordView(path, request);
 		return response;
 	},
 ];
