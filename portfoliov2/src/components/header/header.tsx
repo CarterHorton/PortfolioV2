@@ -1,4 +1,5 @@
 import { Link, NavLink } from "react-router";
+import { Button } from "@/components/ui/button";
 import { profile } from "../../lib/profile";
 import { Grid } from "../grid";
 
@@ -23,9 +24,11 @@ export function Header() {
 							</NavLink>
 						))}
 					</nav>
-					<Link className="button" to="/subscribe">
-						Get emails
-					</Link>
+					<Button asChild>
+						<Link to="/subscribe">
+							Get emails
+						</Link>
+					</Button>
 				</div>
 			</Grid>
 		</header>

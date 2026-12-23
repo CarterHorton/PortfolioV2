@@ -1,4 +1,5 @@
 import { Form, useNavigation } from "react-router";
+import { Button } from "@/components/ui/button";
 import { Field, Notice } from "../components/field";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
@@ -57,9 +58,9 @@ export default function Subscribe({ loaderData: { projects, followed }, actionDa
 								</label>
 							))}
 						</fieldset>
-						<button className="button" disabled={busy}>
+						<Button disabled={busy}>
 							{busy ? "Signing up…" : "Sign up"}
-						</button>
+						</Button>
 						<Notice result={actionData} />
 					</Form>
 				)}

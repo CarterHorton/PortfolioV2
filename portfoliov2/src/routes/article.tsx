@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Button } from "@/components/ui/button";
 import { Picture } from "../components/card";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
@@ -40,9 +41,11 @@ export default function ArticlePage({ loaderData: { article, html } }: Route.Com
 				{article.image && <Picture image={article.image} eager />}
 				<Prose html={html} />
 				<p className="after-article">
-					<Link className="button" to="/subscribe">
-						Get the next one by email
-					</Link>
+					<Button asChild>
+						<Link to="/subscribe">
+							Get the next one by email
+						</Link>
+					</Button>
 				</p>
 			</article>
 		</Grid>

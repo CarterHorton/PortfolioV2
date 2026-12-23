@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Button } from "@/components/ui/button";
 import { ArticleCard, ProjectCard } from "../components/card";
 import { Cell, Grid } from "../components/grid";
 import { OfflineNotice } from "../components/offline-notice";
@@ -26,12 +27,16 @@ export default function Home({ loaderData: { online, project, article, now } }: 
 				<h1>{profile.role}</h1>
 				<p>{profile.intro}</p>
 				<div className="actions">
-					<Link className="button" to="/hire">
-						Hire me
-					</Link>
-					<Link className="button quiet" to="/projects">
-						See my projects
-					</Link>
+					<Button asChild>
+						<Link to="/hire">
+							Hire me
+						</Link>
+					</Button>
+					<Button asChild variant="outline">
+						<Link to="/projects">
+							See my projects
+						</Link>
+					</Button>
 				</div>
 			</section>
 			{!online && <OfflineNotice />}

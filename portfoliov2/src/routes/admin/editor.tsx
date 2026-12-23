@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { data, Form, redirect, useFetcher, useNavigation } from "react-router";
+import { Button } from "@/components/ui/button";
 import { Field, Notice } from "../../components/field";
 import { Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
@@ -113,34 +114,38 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 			)}
 			{error && <p className="error">{error}</p>}
 			<div className="actions">
-				<label className="button quiet">
-					Load a .md file
-					<input
-						type="file"
-						className="visually-hidden"
-						accept=".md,.markdown,text/markdown,text/plain"
-						onChange={async (event) => {
-							const file = event.target.files?.[0];
-							if (file) setBody(await file.text());
-						}}
-					/>
-				</label>
-				<label className="button quiet">
-					Insert a picture
-					<input
-						type="file"
-						className="visually-hidden"
-						accept="image/jpeg,image/png,image/gif,image/webp"
-						onChange={(event) => {
-							const file = event.target.files?.[0];
-							if (file) uploadPicture(file);
-							event.target.value = "";
-						}}
-					/>
-				</label>
-				<button type="button" className="button quiet" onClick={() => preview.submit({ body }, { method: "post", action: "/admin/preview" })}>
+				<Button asChild variant="outline">
+					<label>
+						Load a .md file
+						<input
+							type="file"
+							className="visually-hidden"
+							accept=".md,.markdown,text/markdown,text/plain"
+							onChange={async (event) => {
+								const file = event.target.files?.[0];
+								if (file) setBody(await file.text());
+							}}
+						/>
+					</label>
+				</Button>
+				<Button asChild variant="outline">
+					<label>
+						Insert a picture
+						<input
+							type="file"
+							className="visually-hidden"
+							accept="image/jpeg,image/png,image/gif,image/webp"
+							onChange={(event) => {
+								const file = event.target.files?.[0];
+								if (file) uploadPicture(file);
+								event.target.value = "";
+							}}
+						/>
+					</label>
+				</Button>
+				<Button type="button" variant="outline" onClick={() => preview.submit({ body }, { method: "post", action: "/admin/preview" })}>
 					Preview
-				</button>
+				</Button>
 			</div>
 			<Notice result={upload.data?.error ? upload.data : undefined} />
 			{preview.data && (
@@ -214,9 +219,9 @@ export default function Editor({ loaderData, actionData, params }: Route.Compone
 				<label className="check">
 					<input type="checkbox" name="published" defaultChecked={posting?.published} /> Published
 				</label>
-				<button className="button" disabled={busy}>
+				<Button disabled={busy}>
 					Save
-				</button>
+				</Button>
 				<Notice result={actionData as FormResult | undefined} />
 			</Form>
 		</Grid>

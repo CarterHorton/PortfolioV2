@@ -1,4 +1,5 @@
 import { Form, Link, useFetcher } from "react-router";
+import { Button } from "@/components/ui/button";
 import { Notice } from "../../components/field";
 import { Cell, Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
@@ -49,9 +50,9 @@ function Images({ images }: { images: Image[] }) {
 			<fetcher.Form method="post" action="/admin/images" encType="multipart/form-data" className="section-row">
 				<input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" aria-label="Image file" required />
 				<input name="alt" placeholder="Describe the picture" aria-label="Image description" />
-				<button className="button quiet" disabled={fetcher.state !== "idle"}>
+				<Button variant="outline" disabled={fetcher.state !== "idle"}>
 					Upload
-				</button>
+				</Button>
 				<Notice result={fetcher.data} />
 			</fetcher.Form>
 			{images.map((image) => (
@@ -80,9 +81,11 @@ export default function Postings({ loaderData: { images, lists, now }, actionDat
 				<section key={type} className="table-scroll" aria-label={heading}>
 					<div className="section-row">
 						<h2>{heading}</h2>
-						<Link className="button quiet" to={`/admin/postings/${type}/new`}>
-							{create}
-						</Link>
+						<Button asChild variant="outline">
+							<Link to={`/admin/postings/${type}/new`}>
+								{create}
+							</Link>
+						</Button>
 					</div>
 					<table>
 						<tbody>

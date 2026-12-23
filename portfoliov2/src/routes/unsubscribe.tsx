@@ -1,4 +1,5 @@
 import { Form, Link } from "react-router";
+import { Button } from "@/components/ui/button";
 import { Notice } from "../components/field";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
@@ -26,17 +27,19 @@ export default function Unsubscribe({ loaderData: { token }, actionData }: Route
 						<p className="notice" role="status">
 							Your email address has been deleted. You will not hear from this site again.
 						</p>
-						<Link className="button quiet" to="/articles">
-							Read the articles
-						</Link>
+						<Button asChild variant="outline">
+							<Link to="/articles">
+								Read the articles
+							</Link>
+						</Button>
 					</>
 				) : (
 					<Form method="post" className="stack">
 						<p>This deletes your email address and everything you follow.</p>
 						<input type="hidden" name="token" value={token} />
-						<button className="button" disabled={!token}>
+						<Button disabled={!token}>
 							Delete my email
-						</button>
+						</Button>
 						<Notice result={token ? actionData : { error: "This link is incomplete. Open it again from the email." }} />
 					</Form>
 				)}

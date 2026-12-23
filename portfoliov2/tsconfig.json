@@ -26,7 +26,12 @@
     "rootDirs": [
       ".",
       "./.react-router/types"
-    ]
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
   "include": [
     "src",

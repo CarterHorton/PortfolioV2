@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { Button } from "@/components/ui/button";
 import { JournalCard, Picture } from "../components/card";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
@@ -49,18 +50,24 @@ export default function Project({ loaderData: { project, now } }: Route.Componen
 				)}
 				<div className="actions">
 					{repoUrl && (
-						<a className="button quiet" href={repoUrl}>
-							View the code
-						</a>
+						<Button asChild variant="outline">
+							<a href={repoUrl}>
+								View the code
+							</a>
+						</Button>
 					)}
 					{project.demoUrl && (
-						<a className="button quiet" href={project.demoUrl}>
-							Open the live version
-						</a>
+						<Button asChild variant="outline">
+							<a href={project.demoUrl}>
+								Open the live version
+							</a>
+						</Button>
 					)}
-					<Link className="button quiet" to={`/subscribe?project=${project.id}`}>
-						Follow this project
-					</Link>
+					<Button asChild variant="outline">
+						<Link to={`/subscribe?project=${project.id}`}>
+							Follow this project
+						</Link>
+					</Button>
 				</div>
 			</PageTitle>
 			{project.image && (

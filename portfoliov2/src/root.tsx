@@ -3,6 +3,7 @@ import "@fontsource-variable/jetbrains-mono/index.css";
 import "./index.css";
 import { useEffect, useRef } from "react";
 import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
+import { Button } from "@/components/ui/button";
 import type { Route } from "./+types/root";
 import { Footer } from "./components/footer";
 import { Grid } from "./components/grid";
@@ -104,9 +105,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 				<PageTitle title={problem.title} path={[{ label: problem.path }]} />
 				<div className="prose-block">
 					<p>{problem.text}</p>
-					<Link className="button" to="/">
-						Go to the home page
-					</Link>
+					<Button asChild>
+						<Link to="/">
+							Go to the home page
+						</Link>
+					</Button>
 				</div>
 			</Grid>
 		</Shell>

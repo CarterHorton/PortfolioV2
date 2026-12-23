@@ -1,4 +1,5 @@
 import { data, Form, redirect, useNavigation } from "react-router";
+import { Button } from "@/components/ui/button";
 import { Field, Notice } from "../../components/field";
 import { Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
@@ -28,9 +29,9 @@ export default function Login({ actionData }: Route.ComponentProps) {
 			<Form method="post" className="form-block stack">
 				<Field label="Username" name="username" autoComplete="username" required />
 				<Field label="Password" name="password" type="password" autoComplete="current-password" required />
-				<button className="button" disabled={busy}>
+				<Button disabled={busy}>
 					Sign in
-				</button>
+				</Button>
 				<Notice result={actionData} />
 			</Form>
 		</Grid>

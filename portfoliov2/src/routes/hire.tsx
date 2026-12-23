@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ActivityChart } from "../components/activity-chart";
 import { ProjectCard } from "../components/card";
 import { Cell, Grid } from "../components/grid";
@@ -35,12 +36,16 @@ export default function Hire({ loaderData: { online, projects, github, now } }: 
 					email.
 				</p>
 				<div className="actions">
-					<a className="button" href={`mailto:${profile.email}`}>
-						Email me
-					</a>
-					<a className="button quiet" href={profile.github}>
-						See my GitHub
-					</a>
+					<Button asChild>
+						<a href={`mailto:${profile.email}`}>
+							Email me
+						</a>
+					</Button>
+					<Button asChild variant="outline">
+						<a href={profile.github}>
+							See my GitHub
+						</a>
+					</Button>
 				</div>
 			</PageTitle>
 
