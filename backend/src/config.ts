@@ -15,5 +15,7 @@ export function loadConfig() {
     emailFrom: process.env.EMAIL_FROM || 'Carter Horton <updates@carterbhorton.com>',
     githubUsername: process.env.GITHUB_USERNAME || 'CarterHorton',
     githubToken: process.env.GITHUB_TOKEN || undefined,
+    cloudflareToken: process.env.CLOUDFLARE_API_TOKEN || undefined,
+    cloudflareZoneId: process.env.CLOUDFLARE_ZONE_ID || undefined,
   }
 }

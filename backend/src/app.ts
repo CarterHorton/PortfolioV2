@@ -6,13 +6,14 @@ import { errorHandler } from './errors.ts'
 import type { GitHub } from './github.ts'
 import { adminImageRoutes, publicImageRoutes } from './images.ts'
 import type { Mailer } from './mailer.ts'
-import { internalRoutes, statsRoutes } from './stats.ts'
+import { type Cloudflare, internalRoutes, statsRoutes } from './stats.ts'
 import { adminSubscriberRoutes, publicSubscriberRoutes } from './subscribers.ts'
 
 export type AppOptions = {
   pool: Pool
   mailer: Mailer
   github: GitHub
+  cloudflare: Cloudflare
   siteUrl: string
   uploadDir: string
   cookieSecure: boolean
@@ -43,7 +44,7 @@ export function createApp(options: AppOptions): Express {
   })
   app.use('/api/admin/images', adminImageRoutes(pool, uploadDir))
   app.use('/api/admin', adminSubscriberRoutes(pool, mailer, siteUrl))
-  app.use('/api/admin', statsRoutes(pool))
+  app.use('/api/admin', statsRoutes(pool, options.cloudflare))
   app.use('/api/admin', adminContentRoutes(pool))
 
   app.use((_req, res) => {

@@ -3,7 +3,9 @@ import { after, before, test } from 'node:test'
 import { project, startApp, type TestApp } from './harness.ts'
 
 let app: TestApp
-before(async () => { app = await startApp() })
+before(async () => {
+  app = await startApp({ cloudflare: { daily: async () => { throw new Error('token expired') } } })
+})
 after(() => app.stop())
 
 const chrome = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
@@ -28,4 +30,10 @@ test('people, robots and popular projects are counted separately', async () => {
 test('visitor addresses are not stored', async () => {
   const { rows } = await app.pool.query('SELECT * FROM daily_visitors')
   assert.ok(!JSON.stringify(rows).includes('1.1.1.1'))
+})
+
+test('a Cloudflare failure does not take the statistics page down', async () => {
+  const { status, body } = await app.admin('GET', '/stats')
+  assert.equal(status, 200)
+  assert.deepEqual(body.cloudflare, { status: 'error', message: 'token expired' })
 })
