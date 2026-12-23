@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { Router } from 'express'
+import { type RequestHandler, Router } from 'express'
 import multer from 'multer'
 import sharp from 'sharp'
 import { z } from 'zod'
+import { visible } from './content.ts'
 import type { Pool } from './db.ts'
 import { HttpError } from './errors.ts'
 import { rowId } from './ids.ts'
@@ -34,13 +35,29 @@ async function storeAsWebp(input: Buffer, uploadDir: string) {
   }
 }
 
-export function publicImageRoutes(pool: Pool, uploadDir: string): Router {
+const usedByPublishedPosting = `
+  EXISTS (SELECT 1 FROM projects p WHERE p.published AND p.image_id = images.id)
+  OR EXISTS (
+    SELECT 1 FROM articles a LEFT JOIN article_images link ON link.article_id = a.id
+    WHERE ${visible('a')} AND images.id IN (a.image_id, link.image_id)
+  )
+  OR EXISTS (
+    SELECT 1 FROM journals j JOIN projects p ON p.id = j.project_id LEFT JOIN journal_images link ON link.journal_id = j.id
+    WHERE p.published AND ${visible('j')} AND images.id IN (j.image_id, link.image_id)
+  )`
+
+export function publicImageRoutes(pool: Pool, uploadDir: string, readSession: RequestHandler[]): Router {
   const router = Router()
-  router.get('/:id', async (req, res) => {
-    const { rows } = await pool.query('SELECT filename FROM images WHERE id = $1', [rowId.parse(req.params.id)])
-    if (!rows[0]) throw new HttpError(404, 'Image not found.')
+  /** Pictures from drafts are only shown to the admin, because image numbers are easy to guess. */
+  router.get('/:id', ...readSession, async (req, res) => {
+    const { rows } = await pool.query(`SELECT filename, (${usedByPublishedPosting}) AS published FROM images WHERE id = $1`, [
+      rowId.parse(req.params.id),
+    ])
+    const image = rows[0]
+    if (!image || !(image.published || req.isAuthenticated())) throw new HttpError(404, 'Image not found.')
     res.set('X-Content-Type-Options', 'nosniff')
-    res.sendFile(rows[0].filename, { root: resolve(uploadDir), maxAge: '1y', immutable: true })
+    res.set('Cache-Control', image.published ? 'public, max-age=86400' : 'private, no-store')
+    res.sendFile(image.filename, { root: resolve(uploadDir), cacheControl: false })
   })
   return router
 }

@@ -115,7 +115,7 @@ test('SQL typed into the admin editor is saved as plain text', async () => {
 test('database queries only ever interpolate names fixed in the code', () => {
   const fixedInCode = new Set([
     'table', 'column', 'selectList(resource)', "names.join(', ')", 'placeholders', 'assignments',
-    'projectSelect', 'projectOrder', 'journalSummary', 'articleSummary', "visible('j')", "visible('a')", 'recent', 'type',
+    'projectSelect', 'projectOrder', 'journalSummary', 'articleSummary', "visible('j')", "visible('a')", 'recent', 'type', 'usedByPublishedPosting',
   ])
   const preparedElsewhere = new Set(['query', 'post.recipients', "await readFile(new URL(file, migrationsDir), 'utf8')"])
   const problems: string[] = []

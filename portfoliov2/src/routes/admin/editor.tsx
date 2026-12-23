@@ -185,7 +185,7 @@ export default function Editor({ loaderData, actionData, params }: Route.Compone
 						<Field label="GitHub repository" name="repo" defaultValue={posting?.repo ?? ""} placeholder="CarterHorton/portfolio" error={errors.repo} />
 						<Field label="Live link" name="demoUrl" type="url" defaultValue={posting?.demoUrl ?? ""} error={errors.demoUrl} />
 						<Field label="Started" name="startedAt" type="date" defaultValue={day(posting?.startedAt) ?? today} required error={errors.startedAt} />
-						<Field label="Finished" name="endedAt" type="date" defaultValue={day(posting?.endedAt)} hint="Leave empty while you are still working on it." />
+						<Field label="Finished" name="endedAt" type="date" defaultValue={day(posting?.endedAt)} error={errors.endedAt} hint="Leave empty while you are still working on it." />
 					</>
 				) : (
 					<>
@@ -196,11 +196,12 @@ export default function Editor({ loaderData, actionData, params }: Route.Compone
 							type="date"
 							defaultValue={day(posting?.publishedAt) ?? today}
 							required
+							error={errors.publishedAt}
 							hint="Use the original date for older posts. A future date hides the post until then."
 						/>
 					</>
 				)}
-				<Field label="Cover picture" name="imageId">
+				<Field label="Cover picture" name="imageId" error={errors.imageId}>
 					<select id="imageId" name="imageId" defaultValue={posting?.imageId ?? ""}>
 						<option value="">None</option>
 						{images.map((image) => (

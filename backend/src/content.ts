@@ -28,7 +28,7 @@ const slug = z
 const description = z.string().trim().min(1, 'Add a description.').max(1000)
 const imageId = rowId.nullable().default(null)
 const published = z.boolean().default(false)
-const date = z.coerce.date()
+const date = z.string().min(1, 'Choose a date.').pipe(z.coerce.date('Use a real date.'))
 const webUrl = z.url({ protocol: /^https?$/, message: 'Use a full http or https link.' })
 
 function withSlug<T extends { title: string; slug: string }>(value: T, context: z.RefinementCtx): T {
@@ -53,6 +53,10 @@ const projectInput = z
     published,
     startedAt: date.default(() => new Date()),
     endedAt: date.nullable().default(null),
+  })
+  .refine((project) => !project.endedAt || project.endedAt >= project.startedAt, {
+    path: ['endedAt'],
+    message: 'A project cannot finish before it started.',
   })
   .transform(withSlug)
 
@@ -213,7 +217,7 @@ const imageJson = (alias: string) =>
   `(SELECT json_build_object('id', i.id, 'alt', i.alt, 'width', i.width, 'height', i.height)
     FROM images i WHERE i.id = ${alias}.image_id) AS image`
 
-const visible = (alias: string) => `${alias}.published AND ${alias}.published_at <= now()`
+export const visible = (alias: string) => `${alias}.published AND ${alias}.published_at <= now()`
 
 const projectSelect = `
   SELECT p.id, p.slug, p.title, p.description, p.tech, p.repo, p.demo_url AS "demoUrl",

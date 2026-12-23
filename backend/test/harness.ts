@@ -62,6 +62,7 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
     databaseUrl: url.href,
     base,
     anonymous: (method: string, path: string, body?: unknown) => call(method, path, body),
+    asAdmin: (method: string, path: string, body?: unknown) => call(method, path, body, cookie),
     admin: (method: string, path: string, body?: unknown) => call(method, `/api/admin${path}`, body, cookie),
     async stop() {
       server.closeAllConnections()

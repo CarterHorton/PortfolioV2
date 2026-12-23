@@ -47,6 +47,9 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
   router.post('/subscribers', limiter, async (req, res) => {
     const { email, name, articles, projectIds } = signup.parse(req.body)
     if (!articles && projectIds.length === 0) throw new HttpError(400, 'Choose articles or at least one project.')
+    const wanted = [...new Set(projectIds)]
+    const { rowCount: followable } = await pool.query('SELECT 1 FROM projects WHERE published AND id = ANY($1)', [wanted])
+    if (followable !== wanted.length) throw new HttpError(400, 'One of those projects can no longer be followed. Reload the page and try again.')
     const token = newToken()
     await pool.query("DELETE FROM subscription_requests WHERE created_at < now() - interval '7 days'")
     /** Anyone can type anyone's address here, so each address gets at most one confirmation email every ten minutes. */
@@ -56,7 +59,7 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
        SET token_hash = excluded.token_hash, name = excluded.name, wants_articles = excluded.wants_articles,
            project_ids = excluded.project_ids, created_at = now()
        WHERE subscription_requests.created_at < now() - interval '10 minutes'`,
-      [hashToken(token), email, name || null, articles, projectIds],
+      [hashToken(token), email, name || null, articles, wanted],
     )
     if (!accepted) {
       res.status(202).json({ ok: true })
@@ -97,7 +100,7 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
         [request.email, request.name, request.wants_articles, newToken()],
       )
       await client.query(
-        `INSERT INTO follows (subscriber_id, project_id) SELECT $1, id FROM projects WHERE id = ANY($2) ON CONFLICT DO NOTHING`,
+        `INSERT INTO follows (subscriber_id, project_id) SELECT $1, id FROM projects WHERE published AND id = ANY($2) ON CONFLICT DO NOTHING`,
         [saved[0].id, request.project_ids],
       )
     })

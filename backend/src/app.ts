@@ -39,7 +39,7 @@ export function createApp(options: AppOptions): Express {
     res.json({ ok: true })
   })
   app.use('/internal', internalRoutes(pool))
-  app.use('/api/images', publicImageRoutes(pool, uploadDir))
+  app.use('/api/images', publicImageRoutes(pool, uploadDir, auth.readSession))
   app.use('/api', publicContentRoutes(pool, github))
   app.use('/api', publicSubscriberRoutes(pool, mailer, siteUrl, options.signupsPerHour ?? 10))
   app.use('/api/admin', auth.readSession, auth.routes, auth.requireAdmin)
