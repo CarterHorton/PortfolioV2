@@ -5,17 +5,22 @@ import type { Pool } from './db.ts'
 import { errorHandler } from './errors.ts'
 import type { GitHub } from './github.ts'
 import { adminImageRoutes, publicImageRoutes } from './images.ts'
+import type { Mailer } from './mailer.ts'
+import { adminSubscriberRoutes, publicSubscriberRoutes } from './subscribers.ts'
 
 export type AppOptions = {
   pool: Pool
+  mailer: Mailer
   github: GitHub
+  siteUrl: string
   uploadDir: string
   cookieSecure: boolean
   loginAttempts?: number
+  signupsPerHour?: number
 }
 
 export function createApp(options: AppOptions): Express {
-  const { pool, github, uploadDir } = options
+  const { pool, mailer, github, siteUrl, uploadDir } = options
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', 'loopback, linklocal, uniquelocal')
@@ -27,6 +32,7 @@ export function createApp(options: AppOptions): Express {
   })
   app.use('/api/images', publicImageRoutes(pool, uploadDir))
   app.use('/api', publicContentRoutes(pool, github))
+  app.use('/api', publicSubscriberRoutes(pool, mailer, siteUrl, options.signupsPerHour ?? 10))
   app.use('/api/admin', authRoutes(pool, { cookieSecure: options.cookieSecure, loginAttempts: options.loginAttempts ?? 10 }))
 
   app.use('/api/admin', requireAdmin(pool))
@@ -34,6 +40,7 @@ export function createApp(options: AppOptions): Express {
     res.json({ ok: true })
   })
   app.use('/api/admin/images', adminImageRoutes(pool, uploadDir))
+  app.use('/api/admin', adminSubscriberRoutes(pool))
   app.use('/api/admin', adminContentRoutes(pool))
 
   app.use((_req, res) => {

@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { createApp, type AppOptions } from '../src/app.ts'
 import { setAdmin } from '../src/auth.ts'
 import { createPool, migrate } from '../src/db.ts'
+import type { Email } from '../src/mailer.ts'
 
 const adminUrl = process.env.TEST_DATABASE_URL ?? 'postgres://postgres:test@127.0.0.1:55432/postgres'
 export const credentials = { username: 'carter', password: 'correct horse battery' }
@@ -20,14 +21,18 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
   await migrate(pool)
   await setAdmin(pool, credentials.username, credentials.password)
   const uploadDir = await mkdtemp(join(tmpdir(), 'portfolio-uploads-'))
+  const outbox: Email[] = []
   const app = createApp({
     pool,
+    mailer: { send: async (emails) => void outbox.push(...emails) },
     github: {
       repos: async () => new Map([['carterhorton/site', { url: 'https://github.com/CarterHorton/site', pushedAt: '2026-12-01T00:00:00Z', language: 'TypeScript', stars: 3 }]]),
       summary: async () => ({ username: 'CarterHorton', profileUrl: 'https://github.com/CarterHorton', recent: [], activity: null }),
     },
+    siteUrl: 'https://example.test',
     uploadDir,
     cookieSecure: false,
+    signupsPerHour: 1000,
     ...overrides,
   })
   const server = app.listen(0, '127.0.0.1')
@@ -51,6 +56,7 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
 
   return {
     pool,
+    outbox,
     databaseUrl: url.href,
     base,
     anonymous: (method: string, path: string, body?: unknown) => call(method, path, body),

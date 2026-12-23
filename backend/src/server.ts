@@ -2,6 +2,7 @@ import { createApp } from './app.ts'
 import { loadConfig } from './config.ts'
 import { createPool, migrate } from './db.ts'
 import { createGitHub } from './github.ts'
+import { createMailer } from './mailer.ts'
 
 const config = loadConfig()
 const pool = createPool(config.databaseUrl)
@@ -9,7 +10,9 @@ await migrate(pool)
 
 const app = createApp({
   pool,
+  mailer: createMailer(config.emailFrom, config.resendApiKey),
   github: createGitHub(config.githubUsername, config.githubToken),
+  siteUrl: config.siteUrl,
   uploadDir: config.uploadDir,
   cookieSecure: config.cookieSecure,
 })
