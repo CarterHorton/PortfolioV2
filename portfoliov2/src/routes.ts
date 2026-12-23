@@ -1,4 +1,4 @@
-import { type RouteConfig, index, prefix, route } from "@react-router/dev/routes";
+import { type RouteConfig, index, layout, prefix, route } from "@react-router/dev/routes";
 
 export default [
 	index("routes/home.tsx"),
@@ -18,5 +18,10 @@ export default [
 	route("llms-full.txt", "routes/llms-full.ts"),
 	route("about-me", "routes/moved.ts", { id: "moved-about" }),
 	route("journals", "routes/moved.ts", { id: "moved-journals" }),
+	route("admin/login", "routes/admin/login.tsx"),
+	route("admin/logout", "routes/admin/logout.ts"),
+	layout("routes/admin/layout.tsx", [
+		route("admin", "routes/admin/statistics.tsx"),
+	]),
 	route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

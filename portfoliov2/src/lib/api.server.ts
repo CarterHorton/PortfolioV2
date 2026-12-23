@@ -1,4 +1,4 @@
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 import type { FormResult } from "./types";
 
 const API_URL = process.env.API_URL ?? "http://localhost:3000";
@@ -29,6 +29,7 @@ export async function load<T>(path: string, request: Request): Promise<T> {
 		console.error(error);
 		throw data("The server behind this page is not answering. Please try again in a minute.", { status: 503 });
 	}
+	if (response.status === 401) throw redirect("/admin/login");
 	if (!response.ok) {
 		const { error } = await response.json();
 		throw data(error, { status: response.status });
@@ -38,6 +39,7 @@ export async function load<T>(path: string, request: Request): Promise<T> {
 
 export async function submit(path: string, request: Request, options: Options): Promise<FormResult> {
 	const response = await send(path, request, options);
+	if (response.status === 401 && path.startsWith("/api/admin/") && path !== "/api/admin/login") throw redirect("/admin/login");
 	if (response.status === 204) return { ok: true };
 	const body = await response.json();
 	return response.ok ? { ok: true, ...body } : body;

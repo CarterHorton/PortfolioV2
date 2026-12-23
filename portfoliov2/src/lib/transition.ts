@@ -6,7 +6,7 @@ const shown = { path: "" };
 export const setShownPath = (path: string) => {
 	shown.path = path;
 };
-export const animatesBetween = (from: string, to: string) => from !== to;
+export const animatesBetween = (from: string, to: string) => from !== to && !to.startsWith("/admin");
 
 /** The old page must stay on screen until the falling background has covered it, however fast the new page loads. */
 export const holdUntilCovered: ClientMiddlewareFunction = async ({ request }, next) => {
