@@ -68,11 +68,23 @@ const journalInput = z
   })
   .transform(withSlug)
 
+const articleInput = z
+  .object({
+    title,
+    slug,
+    description,
+    body: z.string().trim().min(1, 'Write something first.').max(200_000),
+    imageId,
+    published,
+    publishedAt: date.default(() => new Date()),
+  })
+  .transform(withSlug)
+
 type Resource = {
-  table: 'projects' | 'journals'
+  table: 'projects' | 'journals' | 'articles'
   input: z.ZodType<Record<string, unknown>>
   columns: Record<string, string>
-  imageLinks?: { table: 'journal_images'; column: 'journal_id' }
+  imageLinks?: { table: 'article_images' | 'journal_images'; column: 'article_id' | 'journal_id' }
 }
 
 const resources: Record<string, Resource> = {
@@ -106,6 +118,20 @@ const resources: Record<string, Resource> = {
       publishedAt: 'published_at',
     },
     imageLinks: { table: 'journal_images', column: 'journal_id' },
+  },
+  articles: {
+    table: 'articles',
+    input: articleInput,
+    columns: {
+      title: 'title',
+      slug: 'slug',
+      description: 'description',
+      body: 'body',
+      imageId: 'image_id',
+      published: 'published',
+      publishedAt: 'published_at',
+    },
+    imageLinks: { table: 'article_images', column: 'article_id' },
   },
 }
 
@@ -201,6 +227,7 @@ const projectSelect = `
 const projectOrder = 'ORDER BY (p.ended_at IS NULL) DESC, coalesce(stats.latest, p.started_at) DESC, p.id DESC'
 
 const journalSummary = `j.id, j.slug, j.title, j.description, j.published_at AS "publishedAt", ${imageJson('j')}`
+const articleSummary = `a.id, a.slug, a.title, a.description, a.published_at AS "publishedAt", ${imageJson('a')}`
 
 export function publicContentRoutes(pool: Pool): Router {
   const router = Router()
@@ -243,6 +270,22 @@ export function publicContentRoutes(pool: Pool): Router {
        WHERE p.published AND ${visible('j')} ORDER BY j.published_at DESC, j.id DESC`,
     )
     res.json(rows)
+  })
+
+  router.get('/articles', async (_req, res) => {
+    const { rows } = await pool.query(
+      `SELECT ${articleSummary} FROM articles a WHERE ${visible('a')} ORDER BY a.published_at DESC, a.id DESC`,
+    )
+    res.json(rows)
+  })
+
+  router.get('/articles/:slug', async (req, res) => {
+    const { rows } = await pool.query(
+      `SELECT ${articleSummary}, a.body, a.updated_at AS "updatedAt" FROM articles a WHERE a.slug = $1 AND ${visible('a')}`,
+      [req.params.slug],
+    )
+    if (!rows[0]) throw new HttpError(404, 'Article not found.')
+    res.json(rows[0])
   })
 
   return router

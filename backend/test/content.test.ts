@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { project, startApp, type TestApp } from './harness.ts'
+import { article, project, startApp, type TestApp } from './harness.ts'
 
 let app: TestApp
 before(async () => { app = await startApp() })
@@ -25,12 +25,14 @@ test('old dates survive so migrated posts keep their history', async () => {
   assert.equal(body.journalCount, 2)
 })
 
-test('drafts and future journals stay private', async () => {
-  const { body: owner } = await app.admin('POST', '/projects', project({ title: 'Quiet' }))
-  await app.admin('POST', '/journals', { projectId: owner.id, title: 'Draft', body: 'x' })
-  await app.admin('POST', '/journals', { projectId: owner.id, title: 'Scheduled', body: 'x', published: true, publishedAt: '2999-01-01' })
-  assert.equal((await app.anonymous('GET', '/api/projects/quiet/journals/draft')).status, 404)
-  assert.deepEqual((await app.anonymous('GET', '/api/projects/quiet')).body.journals, [])
+test('drafts and future posts stay private', async () => {
+  await app.admin('POST', '/articles', article({ title: 'Draft', published: false }))
+  await app.admin('POST', '/articles', article({ title: 'Scheduled', publishedAt: '2999-01-01' }))
+  await app.admin('POST', '/articles', article({ title: 'Live' }))
+  assert.equal((await app.anonymous('GET', '/api/articles/draft')).status, 404)
+  assert.equal((await app.anonymous('GET', '/api/articles/scheduled')).status, 404)
+  const { body } = await app.anonymous('GET', '/api/articles')
+  assert.deepEqual(body.map((row: { title: string }) => row.title), ['Live'])
 })
 
 test('journals of an unpublished project stay private', async () => {
@@ -48,12 +50,12 @@ test('journals over 2000 characters are refused with a field message', async () 
   assert.match(response.body.fields.body, /2000/)
 })
 
-test('editing changes a project and duplicate slugs are refused', async () => {
-  const { body: first } = await app.admin('POST', '/projects', project({ title: 'One' }))
-  await app.admin('POST', '/projects', project({ title: 'Two' }))
-  assert.equal((await app.admin('PUT', `/projects/${first.id}`, project({ title: 'One edited', slug: 'one' }))).status, 200)
-  assert.equal((await app.anonymous('GET', '/api/projects/one')).body.title, 'One edited')
-  assert.equal((await app.admin('PUT', `/projects/${first.id}`, project({ slug: 'two' }))).status, 409)
+test('editing changes a post and duplicate slugs are refused', async () => {
+  const { body: first } = await app.admin('POST', '/articles', article({ title: 'One' }))
+  await app.admin('POST', '/articles', article({ title: 'Two' }))
+  assert.equal((await app.admin('PUT', `/articles/${first.id}`, article({ title: 'One edited', slug: 'one' }))).status, 200)
+  assert.equal((await app.anonymous('GET', '/api/articles/one')).body.title, 'One edited')
+  assert.equal((await app.admin('PUT', `/articles/${first.id}`, article({ slug: 'two' }))).status, 409)
 })
 
 test('deleting a project deletes its journals', async () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import sharp from 'sharp'
-import { startApp, type TestApp } from './harness.ts'
+import { article, startApp, type TestApp } from './harness.ts'
 
 let app: TestApp
 before(async () => { app = await startApp() })
@@ -35,4 +35,13 @@ test('files that only claim to be images are refused', async () => {
 
 test('files over 10 MB are refused', async () => {
   assert.equal((await upload(Buffer.alloc(10 * 1024 * 1024 + 1))).status, 413)
+})
+
+test('an image used inside an article cannot be deleted until the article stops using it', async () => {
+  const { body: image } = await upload(await png())
+  const { body: post } = await app.admin('POST', '/articles', article({ body: `![x](/api/images/${image.id})` }))
+  assert.equal((await app.admin('DELETE', `/images/${image.id}`)).status, 409)
+  await app.admin('PUT', `/articles/${post.id}`, article({ body: 'no image' }))
+  assert.equal((await app.admin('DELETE', `/images/${image.id}`)).status, 204)
+  assert.equal((await app.anonymous('GET', `/api/images/${image.id}`)).status, 404)
 })
