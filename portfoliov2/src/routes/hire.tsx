@@ -1,0 +1,95 @@
+import { ActivityChart } from "../components/activity-chart";
+import { ProjectCard } from "../components/card";
+import { Cell, Grid } from "../components/grid";
+import { PageTitle } from "../components/page-title";
+import { load } from "../lib/api.server";
+import { formatAge } from "../lib/format";
+import { profile } from "../lib/profile";
+import { person, seo } from "../lib/seo";
+import type { GitHubSummary, Project } from "../lib/types";
+import type { Route } from "./+types/hire";
+
+export const meta: Route.MetaFunction = () =>
+	seo({
+		title: "Hire me",
+		description: `Hire ${profile.name}, ${profile.role.toLowerCase()}. Recent projects, skills and GitHub activity.`,
+		path: "/hire",
+		jsonLd: { "@type": "ProfilePage", mainEntity: person },
+	});
+
+export async function loader({ request }: Route.LoaderArgs) {
+	const [projects, github] = await Promise.all([
+		load<Project[]>("/api/projects", request),
+		load<GitHubSummary>("/api/github", request),
+	]);
+	return { projects: projects.slice(0, 3), github, now: Date.now() };
+}
+
+export default function Hire({ loaderData: { projects, github, now } }: Route.ComponentProps) {
+	return (
+		<Grid>
+			<PageTitle title="Hire me" path={[{ label: "Hire-me" }]}>
+				<p className="lead">
+					I'm {profile.name}, a {profile.role.toLowerCase()}. If you need a developer on your team or a website for your business, send me an
+					email.
+				</p>
+				<div className="actions">
+					<a className="button" href={`mailto:${profile.email}`}>
+						Email me
+					</a>
+					<a className="button quiet" href={profile.github}>
+						See my GitHub
+					</a>
+				</div>
+			</PageTitle>
+
+			<h2>What I do</h2>
+			{profile.skills.map((skill) => (
+				<Cell key={skill.name} sm={4} md={4} lg={4}>
+					<section className="card">
+						<h3>{skill.name}</h3>
+						<p>{skill.summary}</p>
+						<ul className="tags">
+							{skill.tools.map((tool) => (
+								<li key={tool}>{tool}</li>
+							))}
+						</ul>
+					</section>
+				</Cell>
+			))}
+
+			{projects.length > 0 && <h2>Recent projects</h2>}
+			{projects.map((project) => (
+				<ProjectCard key={project.id} project={project} now={now} />
+			))}
+
+			{(github.activity || github.recent.length > 0) && <h2>On GitHub</h2>}
+			{github.activity && (
+				<Cell sm={4} md={8} lg={8}>
+					<ActivityChart activity={github.activity} />
+				</Cell>
+			)}
+			{github.recent.length > 0 && (
+				<Cell sm={4} md={8} lg={4}>
+					<ul className="repo-list" aria-label="Recently updated repositories">
+						{github.recent.map((repo) => (
+							<li key={repo.name}>
+								<a href={repo.url}>{repo.name}</a>
+								<span>{formatAge(repo.pushedAt, now)}</span>
+							</li>
+						))}
+					</ul>
+				</Cell>
+			)}
+
+			<Cell sm={4} md={8} lg={8}>
+				<section className="prose-block">
+					<h2>About me</h2>
+					{profile.about.map((paragraph) => (
+						<p key={paragraph}>{paragraph}</p>
+					))}
+				</section>
+			</Cell>
+		</Grid>
+	);
+}

@@ -25,7 +25,10 @@ export default function Home({ loaderData: { project, article, now } }: Route.Co
 				<h1>{profile.role}</h1>
 				<p>{profile.intro}</p>
 				<div className="actions">
-					<Link className="button" to="/projects">
+					<Link className="button" to="/hire">
+						Hire me
+					</Link>
+					<Link className="button quiet" to="/projects">
 						See my projects
 					</Link>
 				</div>

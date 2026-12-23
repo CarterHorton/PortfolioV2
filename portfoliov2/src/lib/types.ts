@@ -31,3 +31,15 @@ export type ProjectWithJournals = Project & { journals: JournalSummary[] };
 
 export type ArticleSummary = JournalSummary;
 export type Article = ArticleSummary & { body: string; updatedAt: string };
+
+export type Activity = {
+	source: "contributions" | "public-events";
+	total: number;
+	days: { date: string; count: number }[];
+};
+export type GitHubSummary = {
+	username: string;
+	profileUrl: string;
+	recent: (Repo & { name: string })[];
+	activity: Activity | null;
+};

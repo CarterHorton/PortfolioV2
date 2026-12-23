@@ -8,5 +8,6 @@ export default [
 		route(":slug/journals/:journal", "routes/journal.tsx"),
 	]),
 	...prefix("articles", [index("routes/articles.tsx"), route(":slug", "routes/article.tsx")]),
+	route("hire", "routes/hire.tsx"),
 	route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;
