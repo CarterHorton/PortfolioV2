@@ -146,7 +146,8 @@ async function linkImages(db: Queryable, resource: Resource, rowId: number, body
 
 function selectList(resource: Resource): string {
   const columns = Object.entries(resource.columns).map(([key, column]) => `${column} AS "${key}"`)
-  return ['id', ...columns].join(', ')
+  const extra = resource.table === 'projects' ? [] : ['notified_at AS "notifiedAt"']
+  return ['id', ...columns, ...extra].join(', ')
 }
 
 export function adminContentRoutes(pool: Pool): Router {

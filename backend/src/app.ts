@@ -40,7 +40,7 @@ export function createApp(options: AppOptions): Express {
     res.json({ ok: true })
   })
   app.use('/api/admin/images', adminImageRoutes(pool, uploadDir))
-  app.use('/api/admin', adminSubscriberRoutes(pool))
+  app.use('/api/admin', adminSubscriberRoutes(pool, mailer, siteUrl))
   app.use('/api/admin', adminContentRoutes(pool))
 
   app.use((_req, res) => {

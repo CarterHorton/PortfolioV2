@@ -4,20 +4,26 @@ import { z } from 'zod'
 import { hashToken, newToken } from './auth.ts'
 import { type Pool, transaction } from './db.ts'
 import { HttpError } from './errors.ts'
-import { type Email, type Mailer } from './mailer.ts'
+import { type Email, MAX_BATCH, type Mailer } from './mailer.ts'
 
 const escapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => escapes[character])
 
-function compose(to: string, subject: string, body: string, action: { label: string; url: string }): Email {
+function compose(to: string, subject: string, body: string, action: { label: string; url: string }, unsubscribe?: { page: string; oneClick: string }): Email {
+  const footer = unsubscribe ? `\n\nUnsubscribe and delete your email: ${unsubscribe.page}` : ''
+  const footerHtml = unsubscribe
+    ? `<p style="font-size:13px;color:#373f51"><a href="${unsubscribe.page}" style="color:#373f51">Unsubscribe and delete my email</a></p>`
+    : ''
   return {
     to,
     subject,
-    text: `${body}\n\n${action.label}: ${action.url}`,
+    text: `${body}\n\n${action.label}: ${action.url}${footer}`,
     html: `<div style="font-family:system-ui,sans-serif;max-width:560px;color:#1b1b1e;line-height:1.6">
 <h1 style="font-size:20px">${escapeHtml(subject)}</h1>
 <p>${escapeHtml(body)}</p>
-<p><a href="${action.url}" style="display:inline-block;padding:10px 16px;border-radius:6px;background:#33ca7f;color:#1b1b1e;text-decoration:none">${escapeHtml(action.label)}</a></p></div>`,
+<p><a href="${action.url}" style="display:inline-block;padding:10px 16px;border-radius:6px;background:#33ca7f;color:#1b1b1e;text-decoration:none">${escapeHtml(action.label)}</a></p>
+${footerHtml}</div>`,
+    unsubscribeUrl: unsubscribe?.oneClick,
   }
 }
 
@@ -100,8 +106,34 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
   return router
 }
 
-export function adminSubscriberRoutes(pool: Pool): Router {
+type Announcement = { title: string; description: string; url: string; recipients: string; key: number }
+
+async function claim(pool: Pool, type: 'articles' | 'journals', rowId: number, siteUrl: string): Promise<Announcement> {
+  const query =
+    type === 'articles'
+      ? `UPDATE articles SET notified_at = now()
+         WHERE id = $1 AND notified_at IS NULL AND published AND published_at <= now()
+         RETURNING id AS key, title, description, '/articles/' || slug AS path`
+      : `UPDATE journals j SET notified_at = now() FROM projects p
+         WHERE j.id = $1 AND p.id = j.project_id AND j.notified_at IS NULL
+           AND j.published AND p.published AND j.published_at <= now()
+         RETURNING p.id AS key, p.title || ': ' || j.title AS title, j.description,
+                   '/projects/' || p.slug || '/journals/' || j.slug AS path`
+  const { rows } = await pool.query(query, [rowId])
+  if (!rows[0]) throw new HttpError(409, 'This is not published yet, or subscribers were already told about it.')
+  return {
+    ...rows[0],
+    url: siteUrl + rows[0].path,
+    recipients:
+      type === 'articles'
+        ? 'SELECT email, unsubscribe_token FROM subscribers WHERE wants_articles AND $1::int IS NOT NULL ORDER BY id'
+        : 'SELECT s.email, s.unsubscribe_token FROM subscribers s JOIN follows f ON f.subscriber_id = s.id WHERE f.project_id = $1 ORDER BY s.id',
+  }
+}
+
+export function adminSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: string): Router {
   const router = Router()
+  const target = z.object({ type: z.enum(['articles', 'journals']), id: z.coerce.number().int().positive() })
 
   router.get('/subscribers', async (_req, res) => {
     const { rows } = await pool.query(
@@ -119,6 +151,27 @@ export function adminSubscriberRoutes(pool: Pool): Router {
     ])
     if (!rowCount) throw new HttpError(404, 'Subscriber not found.')
     res.status(204).end()
+  })
+
+  router.post('/:type/:id/notify', async (req, res) => {
+    const { type, id } = target.parse(req.params)
+    const post = await claim(pool, type, id, siteUrl)
+    const { rows } = await pool.query(post.recipients, [post.key])
+    const emails = rows.map((row) =>
+      compose(row.email, post.title, post.description || 'There is a new update to read.', { label: 'Read it', url: post.url }, {
+        page: `${siteUrl}/unsubscribe?token=${row.unsubscribe_token}`,
+        oneClick: `${siteUrl}/api/unsubscribe?token=${row.unsubscribe_token}`,
+      }),
+    )
+    let sent = 0
+    try {
+      for (; sent < emails.length; sent += MAX_BATCH) await mailer.send(emails.slice(sent, sent + MAX_BATCH))
+    } catch (error) {
+      console.error(error)
+      if (sent === 0) await pool.query(`UPDATE ${type} SET notified_at = NULL WHERE id = $1`, [id])
+      throw new HttpError(502, `The email provider failed after ${sent} of ${emails.length} emails.`)
+    }
+    res.json({ sent: emails.length })
   })
 
   return router

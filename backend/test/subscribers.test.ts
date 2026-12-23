@@ -1,20 +1,23 @@
 import assert from 'node:assert/strict'
 import { after, before, beforeEach, test } from 'node:test'
-import { startApp, type TestApp } from './harness.ts'
+import { article, project, startApp, type TestApp } from './harness.ts'
 
 let app: TestApp
+let failMail = false
 const outbox: TestApp['outbox'] = []
 
 before(async () => {
   app = await startApp({
     mailer: {
       async send(emails) {
+        if (failMail) throw new Error('provider down')
         outbox.push(...emails)
       },
     },
   })
 })
 beforeEach(async () => {
+  failMail = false
   outbox.length = 0
   await app.pool.query('TRUNCATE projects, articles, subscribers, subscription_requests CASCADE')
 })
@@ -40,10 +43,54 @@ test('nobody is subscribed until they confirm, and the link works once', async (
 
 test('unsubscribing deletes the email entirely', async () => {
   await subscribe({ email: 'reader@example.com' })
-  const { rows } = await app.pool.query('SELECT unsubscribe_token AS token FROM subscribers')
-  assert.equal((await app.anonymous('POST', `/api/unsubscribe?token=${rows[0].token}`)).status, 200)
+  const { body: post } = await app.admin('POST', '/articles', article())
+  await app.admin('POST', `/articles/${post.id}/notify`)
+  const [email] = outbox
+  const oneClick = new URL(email.unsubscribeUrl!)
+  assert.equal((await app.anonymous('POST', oneClick.pathname + oneClick.search)).status, 200)
   const tables = ['subscribers', 'follows', 'subscription_requests']
   for (const table of tables) assert.equal((await app.pool.query(`SELECT * FROM ${table}`)).rowCount, 0, table)
+})
+
+test('articles go to article readers and journals only to project followers', async () => {
+  const { body: owner } = await app.admin('POST', '/projects', project())
+  await subscribe({ email: 'articles@example.com' })
+  await subscribe({ email: 'follower@example.com', articles: false, projectIds: [owner.id] })
+  const { body: post } = await app.admin('POST', '/articles', article())
+  const { body: journal } = await app.admin('POST', '/journals', { projectId: owner.id, title: 'Day 1', body: 'x', published: true })
+
+  assert.deepEqual((await app.admin('POST', `/articles/${post.id}/notify`)).body, { sent: 1 })
+  assert.equal(outbox.pop()!.to, 'articles@example.com')
+  assert.deepEqual((await app.admin('POST', `/journals/${journal.id}/notify`)).body, { sent: 1 })
+  const email = outbox.pop()!
+  assert.equal(email.to, 'follower@example.com')
+  assert.match(email.text, /https:\/\/example\.test\/projects\/portfolio-v2\/journals\/day-1/)
+})
+
+test('the same post is never announced twice, and drafts are never announced', async () => {
+  await subscribe({ email: 'reader@example.com' })
+  const { body: live } = await app.admin('POST', '/articles', article())
+  const { body: draft } = await app.admin('POST', '/articles', article({ title: 'Draft', published: false }))
+  const results = await Promise.all([1, 2].map(() => app.admin('POST', `/articles/${live.id}/notify`)))
+  assert.deepEqual(results.map((result) => result.status).sort(), [200, 409])
+  assert.equal(outbox.length, 1)
+  assert.equal((await app.admin('POST', `/articles/${draft.id}/notify`)).status, 409)
+})
+
+test('a failed send can be retried', async () => {
+  await subscribe({ email: 'reader@example.com' })
+  const { body: post } = await app.admin('POST', '/articles', article())
+  failMail = true
+  assert.equal((await app.admin('POST', `/articles/${post.id}/notify`)).status, 502)
+  failMail = false
+  assert.equal((await app.admin('POST', `/articles/${post.id}/notify`)).status, 200)
+})
+
+test('titles are escaped in email html', async () => {
+  await subscribe({ email: 'reader@example.com' })
+  const { body: post } = await app.admin('POST', '/articles', article({ title: '<img src=x> tips' }))
+  await app.admin('POST', `/articles/${post.id}/notify`)
+  assert.ok(outbox[0].html.includes('&lt;img src=x&gt; tips'))
 })
 
 test('the admin can remove a subscriber, and bad emails are refused', async () => {
