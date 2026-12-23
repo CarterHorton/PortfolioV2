@@ -41,7 +41,7 @@ export default async function seed() {
 		title: "Hosting at home",
 		description: "What it takes to serve a website from a desktop in the corner.",
 		publishedAt: "2026-12-10",
-		body: `## The setup\n\nOne desktop and a tunnel.\n\n\`\`\`ts\nconst port: number = 8080;\n\`\`\`\n\n![A green square](/api/images/${imageId})\n\n<script>window.hacked = true</script>`,
+		body: `## The setup\n\nOne desktop and a tunnel.\n\n\`\`\`ts\nconst port: number = 8080;\n\`\`\`\n\n![A green square](/api/images/${imageId})\n\n<script>window.hacked = true</script>\n\n| Part | Job |\n| :--- | ---: |\n| \`postgres\` | Keeps every project, journal and article, along with the people who asked for emails |\n| \`nginx\` | Sends each request to the website or to the API |`,
 	});
 	await create("articles", { title: "Unfinished thoughts", description: "Not ready.", body: "Draft", published: false });
 	await api.dispose();

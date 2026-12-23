@@ -30,3 +30,17 @@ test("grid lines are dashed, on the page and on the background that drops over i
 		expect(mask).toMatch(/^repeating-linear-gradient/);
 	}
 });
+
+test("table rows in an article are separated, and code in a cell stays on one line", async ({ page }) => {
+	await page.goto("/articles/hosting-at-home");
+	const table = page.locator(".prose table");
+	for (const cell of await table.locator("th, tbody tr:not(:last-child) td").all()) {
+		await expect(cell).toHaveCSS("border-bottom-width", "1px");
+	}
+	const [first, second] = await table.locator("th").all();
+	await expect(first).not.toHaveCSS("padding-right", "0px");
+	await expect(second).toHaveCSS("text-align", /right$/);
+	for (const code of await table.locator("code").all()) {
+		expect(await code.evaluate((element) => element.getClientRects().length)).toBe(1);
+	}
+});
