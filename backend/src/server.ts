@@ -8,6 +8,7 @@ await migrate(pool)
 
 const app = createApp({
   pool,
+  cookieSecure: config.cookieSecure,
 })
 
 const server = app.listen(config.port, () => console.log(`API listening on ${config.port}`))

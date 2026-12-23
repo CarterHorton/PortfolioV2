@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from 'express'
+import { ZodError } from 'zod'
 
 export class HttpError extends Error {
   readonly status: number
@@ -10,6 +11,11 @@ export class HttpError extends Error {
 }
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+  if (error instanceof ZodError) {
+    const fields = Object.fromEntries(error.issues.map((issue) => [issue.path.join('.'), issue.message]))
+    res.status(400).json({ error: 'Some fields need attention.', fields })
+    return
+  }
   if (error instanceof HttpError) {
     res.status(error.status).json({ error: error.message })
     return

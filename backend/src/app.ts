@@ -1,9 +1,12 @@
 import express, { type Express } from 'express'
+import { authRoutes, requireAdmin } from './auth.ts'
 import type { Pool } from './db.ts'
 import { errorHandler } from './errors.ts'
 
 export type AppOptions = {
   pool: Pool
+  cookieSecure: boolean
+  loginAttempts?: number
 }
 
 export function createApp(options: AppOptions): Express {
@@ -17,6 +20,13 @@ export function createApp(options: AppOptions): Express {
     await pool.query('SELECT 1')
     res.json({ ok: true })
   })
+  app.use('/api/admin', authRoutes(pool, { cookieSecure: options.cookieSecure, loginAttempts: options.loginAttempts ?? 10 }))
+
+  app.use('/api/admin', requireAdmin(pool))
+  app.get('/api/admin/me', (_req, res) => {
+    res.json({ ok: true })
+  })
+
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found.' })
   })
