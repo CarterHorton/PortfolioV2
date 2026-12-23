@@ -12,6 +12,8 @@ export default [
 	route("subscribe", "routes/subscribe.tsx"),
 	route("subscribe/confirm", "routes/confirm.tsx"),
 	route("unsubscribe", "routes/unsubscribe.tsx"),
+	route("robots.txt", "routes/robots.ts"),
+	route("sitemap.xml", "routes/sitemap.ts"),
 	route("about-me", "routes/moved.ts", { id: "moved-about" }),
 	route("journals", "routes/moved.ts", { id: "moved-journals" }),
 	route("*", "routes/not-found.tsx"),
