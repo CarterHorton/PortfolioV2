@@ -26,6 +26,8 @@ cd portfoliov2 && npm ci && npm run dev
 
 Your bio, skills and contact details are in `portfoliov2/src/lib/profile.ts`.
 
+The shadcn/ui components are in `portfoliov2/src/components/ui/` and are yours to edit. Colors and theme are at the top of `portfoliov2/src/index.css`. Add more with `npx shadcn add <name>`.
+
 ## Test it
 
 ```bash
@@ -34,6 +36,8 @@ cd portfoliov2 && npm run typecheck && npm run lint
 ./tests/stack.sh && npx playwright test          # throwaway copy of the full site on port 8090
 ./tests/stack.sh down
 ```
+
+`backend/test/injection.test.ts` attacks every input with SQL injection and fails if a query is ever built from user input. `backend/test/rules.test.ts` skips the forms and checks that the API enforces the same rules. `portfoliov2/tests/offline.spec.ts` stops the backend and the database to check that the site still loads.
 
 If WebKit is missing system libraries, run it from Playwright's container (match the installed Playwright version) and set `WEBKIT_SERVER=ws://127.0.0.1:3111/`:
 
