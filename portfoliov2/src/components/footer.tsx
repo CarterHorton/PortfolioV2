@@ -10,6 +10,7 @@ export function Footer() {
 					<a href={`mailto:${profile.email}`}>{profile.email}</a>
 					<a href={profile.github}>GitHub</a>
 					<Link to="/subscribe">Get emails</Link>
+					<a href="/llms.txt">llms.txt</a>
 				</div>
 			</Grid>
 		</footer>
