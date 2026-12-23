@@ -19,7 +19,7 @@ export async function send(path: string, request: Request, { method = "GET", bod
 	if (isPage && Date.now() < offlineUntil) throw new BackendOffline();
 
 	const headers = new Headers();
-	for (const name of ["cookie", "x-forwarded-for"]) {
+	for (const name of ["cookie", "x-forwarded-for", "x-forwarded-proto"]) {
 		const value = request.headers.get(name);
 		if (value) headers.set(name, value);
 	}

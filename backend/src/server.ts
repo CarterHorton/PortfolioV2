@@ -17,6 +17,7 @@ const app = createApp({
   siteUrl: config.siteUrl,
   uploadDir: config.uploadDir,
   cookieSecure: config.cookieSecure,
+  sessionSecret: config.sessionSecret(),
 })
 
 const server = app.listen(config.port, () => console.log(`API listening on ${config.port}`))

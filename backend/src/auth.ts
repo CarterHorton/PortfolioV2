@@ -1,38 +1,30 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
-import type { Request, RequestHandler } from 'express'
-import { Router } from 'express'
+import argon2 from 'argon2'
+import connectPgSimple from 'connect-pg-simple'
+import { type RequestHandler, Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
+import session from 'express-session'
+import passport from 'passport'
+import { Strategy as LocalStrategy } from 'passport-local'
 import { z } from 'zod'
 import { type Pool, transaction } from './db.ts'
 import { HttpError } from './errors.ts'
 
-const COOKIE = 'session'
 const SESSION_MS = 14 * 24 * 60 * 60 * 1000
-const SCRYPT = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 }
+const PRUNE_SECONDS = 60 * 60
+const COOKIE = 'session'
 
-export const newToken = () => randomBytes(32).toString('base64url')
-export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
-
-function derive(password: string, salt: Buffer): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    scrypt(password, salt, 64, SCRYPT, (error, key) => (error ? reject(error) : resolve(key)))
-  })
+declare global {
+  namespace Express {
+    interface User {
+      username: string
+    }
+  }
 }
 
-async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16)
-  return `${salt.toString('hex')}:${(await derive(password, salt)).toString('hex')}`
-}
-
-async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [salt, key] = stored.split(':').map((part) => Buffer.from(part, 'hex'))
-  return timingSafeEqual(await derive(password, salt), key)
-}
-
-const placeholderHash = `${'00'.repeat(16)}:${'00'.repeat(64)}`
+export type AuthOptions = { sessionSecret: string; cookieSecure: boolean; loginAttempts: number }
 
 export async function setAdmin(pool: Pool, username: string, password: string): Promise<void> {
-  const passwordHash = await hashPassword(password)
+  const passwordHash = await argon2.hash(password)
   await transaction(pool, async (client) => {
     await client.query(
       `INSERT INTO admin (username, password_hash) VALUES ($1, $2)
@@ -43,54 +35,67 @@ export async function setAdmin(pool: Pool, username: string, password: string): 
   })
 }
 
-function readSessionToken(req: Request): string | undefined {
-  const pair = req.headers.cookie?.split(/;\s*/).find((entry) => entry.startsWith(`${COOKIE}=`))
-  return pair?.slice(COOKIE.length + 1)
-}
+export function createAuth(pool: Pool, options: AuthOptions) {
+  const authenticator = new passport.Passport()
+  const unknownUserHash = argon2.hash('nobody has this password')
 
-export function requireAdmin(pool: Pool): RequestHandler {
-  return async (req, _res, next) => {
-    const token = readSessionToken(req)
-    const { rowCount } = token
-      ? await pool.query('SELECT 1 FROM sessions WHERE token_hash = $1 AND expires_at > now()', [hashToken(token)])
-      : { rowCount: 0 }
-    if (!rowCount) throw new HttpError(401, 'Please sign in.')
+  authenticator.use(
+    new LocalStrategy((username, password, done) => {
+      const verify = async () => {
+        const { rows } = await pool.query('SELECT username, password_hash FROM admin')
+        const admin = rows[0]?.username === username ? rows[0] : undefined
+        const matches = await argon2.verify(admin?.password_hash ?? (await unknownUserHash), password)
+        return admin && matches ? { username } : false
+      }
+      verify().then((user) => done(null, user), done)
+    }),
+  )
+  authenticator.serializeUser((user, done) => done(null, user.username))
+  authenticator.deserializeUser((username: string, done) => done(null, { username }))
+
+  const PostgresStore = connectPgSimple(session)
+  const cookie = { httpOnly: true, sameSite: 'lax', secure: options.cookieSecure, maxAge: SESSION_MS } as const
+  const readSession: RequestHandler[] = [
+    session({
+      name: COOKIE,
+      secret: options.sessionSecret,
+      store: new PostgresStore({ pool, tableName: 'sessions', pruneSessionInterval: PRUNE_SECONDS }),
+      resave: false,
+      saveUninitialized: false,
+      cookie,
+    }),
+    authenticator.session(),
+  ]
+
+  const requireAdmin: RequestHandler = (req, _res, next) => {
+    if (!req.isAuthenticated()) throw new HttpError(401, 'Please sign in.')
     next()
   }
-}
 
-export function authRoutes(pool: Pool, options: { cookieSecure: boolean; loginAttempts: number }): Router {
-  const router = Router()
-  const cookie = { httpOnly: true, sameSite: 'lax', secure: options.cookieSecure, path: '/' } as const
+  const credentials = z.object({ username: z.string().max(200), password: z.string().max(1000) })
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: options.loginAttempts,
     skipSuccessfulRequests: true,
     message: { error: 'Too many attempts. Try again in 15 minutes.' },
   })
-  const credentials = z.object({ username: z.string().max(200), password: z.string().max(1000) })
 
-  router.post('/login', limiter, async (req, res) => {
-    const { username, password } = credentials.parse(req.body)
-    const { rows } = await pool.query('SELECT username, password_hash FROM admin')
-    const passwordMatches = await verifyPassword(password, rows[0]?.password_hash ?? placeholderHash)
-    if (!passwordMatches || rows[0]?.username !== username) {
-      throw new HttpError(401, 'Wrong username or password.')
-    }
-    const token = newToken()
-    await pool.query('DELETE FROM sessions WHERE expires_at <= now()')
-    await pool.query('INSERT INTO sessions (token_hash, expires_at) VALUES ($1, $2)', [
-      hashToken(token),
-      new Date(Date.now() + SESSION_MS),
-    ])
-    res.cookie(COOKIE, token, { ...cookie, maxAge: SESSION_MS }).json({ ok: true })
+  const routes = Router()
+  routes.post('/login', limiter, (req, res, next) => {
+    credentials.parse(req.body)
+    authenticator.authenticate('local', (error: unknown, user: Express.User | false) => {
+      if (error) return next(error)
+      if (!user) return next(new HttpError(401, 'Wrong username or password.'))
+      req.logIn(user, (loginError) => (loginError ? next(loginError) : res.json({ ok: true })))
+    })(req, res, next)
+  })
+  routes.post('/logout', (req, res, next) => {
+    req.session.destroy((error) => {
+      if (error) return next(error)
+      const { maxAge: _, ...cleared } = cookie
+      res.clearCookie(COOKIE, cleared).json({ ok: true })
+    })
   })
 
-  router.post('/logout', async (req, res) => {
-    const token = readSessionToken(req)
-    if (token) await pool.query('DELETE FROM sessions WHERE token_hash = $1', [hashToken(token)])
-    res.clearCookie(COOKIE, cookie).json({ ok: true })
-  })
-
-  return router
+  return { readSession, requireAdmin, routes }
 }

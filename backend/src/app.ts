@@ -1,5 +1,5 @@
 import express, { type Express } from 'express'
-import { authRoutes, requireAdmin } from './auth.ts'
+import { createAuth } from './auth.ts'
 import { adminContentRoutes, publicContentRoutes } from './content.ts'
 import type { Pool } from './db.ts'
 import { errorHandler } from './errors.ts'
@@ -17,12 +17,18 @@ export type AppOptions = {
   siteUrl: string
   uploadDir: string
   cookieSecure: boolean
+  sessionSecret: string
   loginAttempts?: number
   signupsPerHour?: number
 }
 
 export function createApp(options: AppOptions): Express {
   const { pool, mailer, github, siteUrl, uploadDir } = options
+  const auth = createAuth(pool, {
+    sessionSecret: options.sessionSecret,
+    cookieSecure: options.cookieSecure,
+    loginAttempts: options.loginAttempts ?? 10,
+  })
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', 'loopback, linklocal, uniquelocal')
@@ -36,9 +42,7 @@ export function createApp(options: AppOptions): Express {
   app.use('/api/images', publicImageRoutes(pool, uploadDir))
   app.use('/api', publicContentRoutes(pool, github))
   app.use('/api', publicSubscriberRoutes(pool, mailer, siteUrl, options.signupsPerHour ?? 10))
-  app.use('/api/admin', authRoutes(pool, { cookieSecure: options.cookieSecure, loginAttempts: options.loginAttempts ?? 10 }))
-
-  app.use('/api/admin', requireAdmin(pool))
+  app.use('/api/admin', auth.readSession, auth.routes, auth.requireAdmin)
   app.get('/api/admin/me', (_req, res) => {
     res.json({ ok: true })
   })

@@ -1,11 +1,11 @@
 import { type RequestHandler, Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { z } from 'zod'
-import { hashToken, newToken } from './auth.ts'
 import { type Pool, transaction } from './db.ts'
 import { HttpError } from './errors.ts'
 import { rowId } from './ids.ts'
 import { type Email, MAX_BATCH, type Mailer } from './mailer.ts'
+import { hashToken, newToken } from './tokens.ts'
 
 const escapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => escapes[character])

@@ -7,7 +7,7 @@
 ## Run it
 
 ```bash
-cp .env.example .env          # set POSTGRES_PASSWORD at least
+cp .env.example .env          # set POSTGRES_PASSWORD and SESSION_SECRET
 docker compose up -d --build
 docker compose exec api node scripts/create-admin.ts
 ```
@@ -20,7 +20,7 @@ The site is on `http://localhost:8080`; point the Cloudflare tunnel there. Sign 
 
 ```bash
 docker run -d --name portfolio-dev-db -e POSTGRES_PASSWORD=test -p 127.0.0.1:55432:5432 postgres:18-alpine
-cd backend && npm ci && DATABASE_URL=postgres://postgres:test@localhost:55432/postgres npm run dev
+cd backend && npm ci && SESSION_SECRET=dev DATABASE_URL=postgres://postgres:test@localhost:55432/postgres npm run dev
 cd portfoliov2 && npm ci && npm run dev
 ```
 

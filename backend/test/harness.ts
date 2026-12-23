@@ -33,6 +33,7 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
     siteUrl: 'https://example.test',
     uploadDir,
     cookieSecure: false,
+    sessionSecret: 'only for tests',
     signupsPerHour: 1000,
     ...overrides,
   })
@@ -44,7 +45,7 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
     const isForm = body instanceof FormData
     const response = await fetch(base + path, {
       method,
-      headers: { ...(cookie && { cookie }), ...(body !== undefined && !isForm && { 'Content-Type': 'application/json' }) },
+      headers: { 'X-Forwarded-Proto': 'https', ...(cookie && { cookie }), ...(body !== undefined && !isForm && { 'Content-Type': 'application/json' }) },
       body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
     })
     const text = await response.text()

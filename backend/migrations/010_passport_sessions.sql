@@ -1,0 +1,9 @@
+DROP TABLE sessions;
+
+CREATE TABLE sessions (
+  sid varchar NOT NULL PRIMARY KEY,
+  sess json NOT NULL,
+  expire timestamp(6) NOT NULL
+);
+
+CREATE INDEX sessions_expire ON sessions (expire);

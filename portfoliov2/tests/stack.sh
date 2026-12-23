@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/../.."
-export POSTGRES_PASSWORD=e2e SITE_PORT=8090 SITE_URL=http://localhost:8090 COOKIE_SECURE=false RESEND_API_KEY= CLOUDFLARE_API_TOKEN=
+export POSTGRES_PASSWORD=e2e SESSION_SECRET=e2e SITE_PORT=8090 SITE_URL=http://localhost:8090 COOKIE_SECURE=false RESEND_API_KEY= CLOUDFLARE_API_TOKEN=
 compose() { docker compose --env-file /dev/null -p portfolio-v2-e2e "$@"; }
 if [ "${1:-up}" = down ]; then
   compose down -v
