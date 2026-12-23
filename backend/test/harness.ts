@@ -1,0 +1,51 @@
+import { randomUUID } from 'node:crypto'
+import type { AddressInfo } from 'node:net'
+import { createApp, type AppOptions } from '../src/app.ts'
+import { createPool, migrate } from '../src/db.ts'
+
+const adminUrl = process.env.TEST_DATABASE_URL ?? 'postgres://postgres:test@127.0.0.1:55432/postgres'
+
+export async function startApp(overrides: Partial<AppOptions> = {}) {
+  const name = `test_${randomUUID().replaceAll('-', '')}`
+  const root = createPool(adminUrl)
+  await root.query(`CREATE DATABASE ${name}`)
+  const url = new URL(adminUrl)
+  url.pathname = name
+  const pool = createPool(url.href)
+  await migrate(pool)
+  const app = createApp({
+    pool,
+    ...overrides,
+  })
+  const server = app.listen(0, '127.0.0.1')
+  await new Promise((resolve) => server.once('listening', resolve))
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+
+  async function call(method: string, path: string, body?: unknown) {
+    const isForm = body instanceof FormData
+    const response = await fetch(base + path, {
+      method,
+      headers: body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {},
+      body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
+    })
+    const text = await response.text()
+    const isJson = response.headers.get('content-type')?.includes('json')
+    return { status: response.status, headers: response.headers, body: isJson ? JSON.parse(text) : text }
+  }
+
+  return {
+    pool,
+    databaseUrl: url.href,
+    base,
+    anonymous: (method: string, path: string, body?: unknown) => call(method, path, body),
+    async stop() {
+      server.closeAllConnections()
+      await new Promise((resolve) => server.close(resolve))
+      await pool.end()
+      await root.query(`DROP DATABASE ${name}`)
+      await root.end()
+    },
+  }
+}
+
+export type TestApp = Awaited<ReturnType<typeof startApp>>
