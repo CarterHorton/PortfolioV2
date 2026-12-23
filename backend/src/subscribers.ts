@@ -48,11 +48,20 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
     const { email, name, articles, projectIds } = signup.parse(req.body)
     if (!articles && projectIds.length === 0) throw new HttpError(400, 'Choose articles or at least one project.')
     const token = newToken()
-    await pool.query("DELETE FROM subscription_requests WHERE email = $1 OR created_at < now() - interval '7 days'", [email])
-    await pool.query(
-      `INSERT INTO subscription_requests (token_hash, email, name, wants_articles, project_ids) VALUES ($1, $2, $3, $4, $5)`,
+    await pool.query("DELETE FROM subscription_requests WHERE created_at < now() - interval '7 days'")
+    /** Anyone can type anyone's address here, so each address gets at most one confirmation email every ten minutes. */
+    const { rowCount: accepted } = await pool.query(
+      `INSERT INTO subscription_requests (token_hash, email, name, wants_articles, project_ids) VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (email) DO UPDATE
+       SET token_hash = excluded.token_hash, name = excluded.name, wants_articles = excluded.wants_articles,
+           project_ids = excluded.project_ids, created_at = now()
+       WHERE subscription_requests.created_at < now() - interval '10 minutes'`,
       [hashToken(token), email, name || null, articles, projectIds],
     )
+    if (!accepted) {
+      res.status(202).json({ ok: true })
+      return
+    }
     try {
       await mailer.send([
         compose(
@@ -64,6 +73,7 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
       ])
     } catch (error) {
       console.error(error)
+      await pool.query('DELETE FROM subscription_requests WHERE token_hash = $1', [hashToken(token)])
       throw new HttpError(502, 'The confirmation email could not be sent. Please try again later.')
     }
     res.status(202).json({ ok: true })

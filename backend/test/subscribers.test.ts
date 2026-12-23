@@ -100,3 +100,18 @@ test('the admin can remove a subscriber, and bad emails are refused', async () =
   assert.deepEqual((await app.admin('GET', '/subscribers')).body, [])
   assert.equal((await app.anonymous('POST', '/api/subscribers', { email: 'nope' })).status, 400)
 })
+
+test('repeated sign-ups cannot flood someone else\'s inbox', async () => {
+  for (let count = 0; count < 5; count += 1) {
+    assert.equal((await app.anonymous('POST', '/api/subscribers', { email: 'victim@example.com' })).status, 202)
+  }
+  assert.equal(outbox.length, 1)
+})
+
+test('a sign-up can be retried straight away when the email could not be sent', async () => {
+  failMail = true
+  assert.equal((await app.anonymous('POST', '/api/subscribers', { email: 'reader@example.com' })).status, 502)
+  failMail = false
+  assert.equal((await app.anonymous('POST', '/api/subscribers', { email: 'reader@example.com' })).status, 202)
+  assert.equal(outbox.length, 1)
+})
