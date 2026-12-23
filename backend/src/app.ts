@@ -6,6 +6,7 @@ import { errorHandler } from './errors.ts'
 import type { GitHub } from './github.ts'
 import { adminImageRoutes, publicImageRoutes } from './images.ts'
 import type { Mailer } from './mailer.ts'
+import { internalRoutes, statsRoutes } from './stats.ts'
 import { adminSubscriberRoutes, publicSubscriberRoutes } from './subscribers.ts'
 
 export type AppOptions = {
@@ -30,6 +31,7 @@ export function createApp(options: AppOptions): Express {
     await pool.query('SELECT 1')
     res.json({ ok: true })
   })
+  app.use('/internal', internalRoutes(pool))
   app.use('/api/images', publicImageRoutes(pool, uploadDir))
   app.use('/api', publicContentRoutes(pool, github))
   app.use('/api', publicSubscriberRoutes(pool, mailer, siteUrl, options.signupsPerHour ?? 10))
@@ -41,6 +43,7 @@ export function createApp(options: AppOptions): Express {
   })
   app.use('/api/admin/images', adminImageRoutes(pool, uploadDir))
   app.use('/api/admin', adminSubscriberRoutes(pool, mailer, siteUrl))
+  app.use('/api/admin', statsRoutes(pool))
   app.use('/api/admin', adminContentRoutes(pool))
 
   app.use((_req, res) => {
