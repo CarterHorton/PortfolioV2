@@ -21,6 +21,7 @@ export default [
 	route("admin/login", "routes/admin/login.tsx"),
 	route("admin/logout", "routes/admin/logout.ts"),
 	route("admin/images", "routes/admin/images.ts"),
+	route("admin/preview", "routes/admin/preview.ts"),
 	layout("routes/admin/layout.tsx", [
 		route("admin", "routes/admin/statistics.tsx"),
 		route("admin/postings", "routes/admin/postings.tsx"),

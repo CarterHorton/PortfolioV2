@@ -3,6 +3,7 @@ import { data, Form, redirect, useFetcher, useNavigation } from "react-router";
 import { Field, Notice } from "../../components/field";
 import { Grid } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
+import { Prose } from "../../components/prose";
 import { load, submit } from "../../lib/api.server";
 import type { FormResult, Image } from "../../lib/types";
 import type { Route } from "./+types/editor";
@@ -83,6 +84,7 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 	const [body, setBody] = useState(initial);
 	const area = useRef<HTMLTextAreaElement>(null);
 	const inserted = useRef<number | null>(null);
+	const preview = useFetcher<{ html: string }>();
 	const upload = useFetcher<FormResult & Partial<Image>>();
 
 	useEffect(() => {
@@ -136,8 +138,16 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 						}}
 					/>
 				</label>
+				<button type="button" className="button quiet" onClick={() => preview.submit({ body }, { method: "post", action: "/admin/preview" })}>
+					Preview
+				</button>
 			</div>
 			<Notice result={upload.data?.error ? upload.data : undefined} />
+			{preview.data && (
+				<section className="preview" aria-label="Preview">
+					<Prose html={preview.data.html} />
+				</section>
+			)}
 		</div>
 	);
 }
