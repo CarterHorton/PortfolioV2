@@ -10,5 +10,7 @@ export function loadConfig() {
     databaseUrl: required('DATABASE_URL'),
     uploadDir: process.env.UPLOAD_DIR ?? 'uploads',
     cookieSecure: process.env.COOKIE_SECURE === 'true',
+    githubUsername: process.env.GITHUB_USERNAME || 'CarterHorton',
+    githubToken: process.env.GITHUB_TOKEN || undefined,
   }
 }

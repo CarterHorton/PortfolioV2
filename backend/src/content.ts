@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { type Pool, type Queryable, transaction } from './db.ts'
 import { HttpError } from './errors.ts'
+import type { GitHub } from './github.ts'
 
 export const JOURNAL_LIMIT = 2000
 
@@ -229,7 +230,7 @@ const projectOrder = 'ORDER BY (p.ended_at IS NULL) DESC, coalesce(stats.latest,
 const journalSummary = `j.id, j.slug, j.title, j.description, j.published_at AS "publishedAt", ${imageJson('j')}`
 const articleSummary = `a.id, a.slug, a.title, a.description, a.published_at AS "publishedAt", ${imageJson('a')}`
 
-export function publicContentRoutes(pool: Pool): Router {
+export function publicContentRoutes(pool: Pool, github: GitHub): Router {
   const router = Router()
 
   async function findProject(projectSlug: string) {
@@ -239,17 +240,17 @@ export function publicContentRoutes(pool: Pool): Router {
   }
 
   router.get('/projects', async (_req, res) => {
-    const { rows } = await pool.query(`${projectSelect} ${projectOrder}`)
-    res.json(rows)
+    const [{ rows }, repos] = await Promise.all([pool.query(`${projectSelect} ${projectOrder}`), github.repos()])
+    res.json(rows.map((row) => ({ ...row, github: repos.get(row.repo?.toLowerCase()) ?? null })))
   })
 
   router.get('/projects/:slug', async (req, res) => {
-    const project = await findProject(req.params.slug)
+    const [project, repos] = await Promise.all([findProject(req.params.slug), github.repos()])
     const { rows: journals } = await pool.query(
       `SELECT ${journalSummary} FROM journals j WHERE j.project_id = $1 AND ${visible('j')} ORDER BY j.published_at DESC, j.id DESC`,
       [project.id],
     )
-    res.json({ ...project, journals })
+    res.json({ ...project, github: repos.get(project.repo?.toLowerCase()) ?? null, journals })
   })
 
   router.get('/projects/:slug/journals/:journal', async (req, res) => {
@@ -286,6 +287,10 @@ export function publicContentRoutes(pool: Pool): Router {
     )
     if (!rows[0]) throw new HttpError(404, 'Article not found.')
     res.json(rows[0])
+  })
+
+  router.get('/github', async (_req, res) => {
+    res.json(await github.summary())
   })
 
   return router

@@ -6,12 +6,12 @@ let app: TestApp
 before(async () => { app = await startApp() })
 after(() => app.stop())
 
-test('a project gets a slug from its title and keeps its repository', async () => {
+test('a project gets a slug from its title and shows its repository', async () => {
   const created = await app.admin('POST', '/projects', project({ title: 'Café & Robots!', repo: 'CarterHorton/site' }))
   assert.equal(created.status, 201)
   assert.equal(created.body.slug, 'cafe-robots')
   const { body } = await app.anonymous('GET', '/api/projects/cafe-robots')
-  assert.equal(body.repo, 'CarterHorton/site')
+  assert.equal(body.github.pushedAt, '2026-12-01T00:00:00Z')
   assert.deepEqual(body.journals, [])
 })
 

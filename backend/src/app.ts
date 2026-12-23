@@ -3,17 +3,19 @@ import { authRoutes, requireAdmin } from './auth.ts'
 import { adminContentRoutes, publicContentRoutes } from './content.ts'
 import type { Pool } from './db.ts'
 import { errorHandler } from './errors.ts'
+import type { GitHub } from './github.ts'
 import { adminImageRoutes, publicImageRoutes } from './images.ts'
 
 export type AppOptions = {
   pool: Pool
+  github: GitHub
   uploadDir: string
   cookieSecure: boolean
   loginAttempts?: number
 }
 
 export function createApp(options: AppOptions): Express {
-  const { pool, uploadDir } = options
+  const { pool, github, uploadDir } = options
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', 'loopback, linklocal, uniquelocal')
@@ -24,7 +26,7 @@ export function createApp(options: AppOptions): Express {
     res.json({ ok: true })
   })
   app.use('/api/images', publicImageRoutes(pool, uploadDir))
-  app.use('/api', publicContentRoutes(pool))
+  app.use('/api', publicContentRoutes(pool, github))
   app.use('/api/admin', authRoutes(pool, { cookieSecure: options.cookieSecure, loginAttempts: options.loginAttempts ?? 10 }))
 
   app.use('/api/admin', requireAdmin(pool))

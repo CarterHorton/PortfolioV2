@@ -22,6 +22,10 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
   const uploadDir = await mkdtemp(join(tmpdir(), 'portfolio-uploads-'))
   const app = createApp({
     pool,
+    github: {
+      repos: async () => new Map([['carterhorton/site', { url: 'https://github.com/CarterHorton/site', pushedAt: '2026-12-01T00:00:00Z', language: 'TypeScript', stars: 3 }]]),
+      summary: async () => ({ username: 'CarterHorton', profileUrl: 'https://github.com/CarterHorton', recent: [], activity: null }),
+    },
     uploadDir,
     cookieSecure: false,
     ...overrides,
