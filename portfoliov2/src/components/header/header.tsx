@@ -23,6 +23,9 @@ export function Header() {
 							</NavLink>
 						))}
 					</nav>
+					<Link className="button" to="/subscribe">
+						Get emails
+					</Link>
 				</div>
 			</Grid>
 		</header>

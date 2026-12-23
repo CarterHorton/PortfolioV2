@@ -9,5 +9,8 @@ export default [
 	]),
 	...prefix("articles", [index("routes/articles.tsx"), route(":slug", "routes/article.tsx")]),
 	route("hire", "routes/hire.tsx"),
+	route("subscribe", "routes/subscribe.tsx"),
+	route("subscribe/confirm", "routes/confirm.tsx"),
+	route("unsubscribe", "routes/unsubscribe.tsx"),
 	route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

@@ -43,3 +43,5 @@ export type GitHubSummary = {
 	recent: (Repo & { name: string })[];
 	activity: Activity | null;
 };
+
+export type FormResult = { error?: string; fields?: Record<string, string>; ok?: boolean; message?: string };

@@ -247,6 +247,9 @@ img {
     grid-column: auto;
     order: 0;
   }
+  .header-row > .button {
+    justify-self: end;
+  }
 }
 
 .site-footer {
@@ -404,7 +407,8 @@ img {
   color: var(--secondary);
 }
 
-.prose-block {
+.prose-block,
+.form-block {
   display: grid;
   gap: 1rem;
   padding-inline: var(--pad);
@@ -415,6 +419,9 @@ img {
 .prose-block h2 {
   padding-inline: 0;
   padding-bottom: 0;
+}
+.after-article {
+  padding-top: 2rem;
 }
 
 .prose {
@@ -490,6 +497,26 @@ img {
 .hljs-name {
   color: white;
 }
+
+.stack {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+.form-block > *,
+.form-block form > * {
+  max-width: 32rem;
+}
+.field {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  max-width: 32rem;
+}
+.field label,
+legend {
+  font-weight: 600;
+}
 input:not([type="checkbox"], [type="file"]),
 textarea,
 select {
@@ -501,6 +528,38 @@ select {
   background: var(--bg);
   color: var(--text);
   font: inherit;
+}
+[aria-invalid] {
+  border-color: var(--danger);
+}
+fieldset {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.25rem;
+}
+.check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--link);
+}
+.hint {
+  color: var(--secondary);
+  font-size: 0.9rem;
+}
+.error {
+  color: var(--danger);
+}
+.error:empty,
+.notice:empty {
+  display: none;
 }
 table {
   width: 100%;

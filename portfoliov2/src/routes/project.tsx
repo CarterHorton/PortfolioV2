@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { JournalCard, Picture } from "../components/card";
 import { Grid } from "../components/grid";
 import { PageTitle } from "../components/page-title";
@@ -57,6 +58,9 @@ export default function Project({ loaderData: { project, now } }: Route.Componen
 							Open the live version
 						</a>
 					)}
+					<Link className="button quiet" to={`/subscribe?project=${project.id}`}>
+						Follow this project
+					</Link>
 				</div>
 			</PageTitle>
 			{project.image && (

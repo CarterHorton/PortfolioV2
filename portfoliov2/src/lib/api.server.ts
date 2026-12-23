@@ -1,4 +1,5 @@
 import { data } from "react-router";
+import type { FormResult } from "./types";
 
 const API_URL = process.env.API_URL ?? "http://localhost:3000";
 
@@ -33,4 +34,11 @@ export async function load<T>(path: string, request: Request): Promise<T> {
 		throw data(error, { status: response.status });
 	}
 	return response.json();
+}
+
+export async function submit(path: string, request: Request, options: Options): Promise<FormResult> {
+	const response = await send(path, request, options);
+	if (response.status === 204) return { ok: true };
+	const body = await response.json();
+	return response.ok ? { ok: true, ...body } : body;
 }
