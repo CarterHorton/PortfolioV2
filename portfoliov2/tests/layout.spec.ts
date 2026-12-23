@@ -22,3 +22,11 @@ test("a short activity chart starts at the left edge", async ({ page }) => {
 	const heading = await page.locator(".activity figcaption").boundingBox();
 	expect(Math.abs((await chart.boundingBox())!.x - heading!.x)).toBeLessThan(2);
 });
+
+test("grid lines are dashed, on the page and on the background that drops over it", async ({ page }) => {
+	await page.goto("/");
+	for (const lines of [".grid-lines", ".transition-lines"]) {
+		const mask = await page.locator(lines).evaluate((element) => getComputedStyle(element).maskImage);
+		expect(mask).toMatch(/^repeating-linear-gradient/);
+	}
+});

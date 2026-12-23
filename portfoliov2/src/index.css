@@ -4,7 +4,7 @@
   --cols: 4;
   --grid-max: 1200px;
   --grid-margin: 0rem;
-  --grid-line: color-mix(in srgb, var(--text) 9%, transparent);
+  --grid-line: color-mix(in srgb, var(--text) 20%, transparent);
   --pad: 1rem;
   --radius: 6px;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -158,6 +158,7 @@ img {
     var(--grid-line) 0 1px,
     transparent 1px calc(100% / var(--cols))
   );
+  mask-image: repeating-linear-gradient(to bottom, black 0 6px, transparent 6px 14px);
 }
 .grid-lines {
   position: fixed;
@@ -278,9 +279,6 @@ img {
   }
 }
 
-.site-footer {
-  border-top: 1px solid var(--grid-line);
-}
 .footer-row {
   display: flex;
   flex-wrap: wrap;
