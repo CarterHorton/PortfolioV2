@@ -7,7 +7,7 @@ import { formatDate } from "../../lib/format";
 import type { FormResult, Image } from "../../lib/types";
 import type { Route } from "./+types/postings";
 
-type Row = { id: number; title: string; published: boolean; publishedAt?: string; startedAt?: string };
+type Row = { id: number; title: string; published: boolean; publishedAt?: string; startedAt?: string; notifiedAt?: string | null };
 
 const kinds = [
 	{ type: "projects", heading: "Projects", create: "New project" },
@@ -27,8 +27,13 @@ export async function action({ request }: Route.ActionArgs): Promise<FormResult>
 	const form = await request.formData();
 	const kind = kinds.find((candidate) => candidate.type === form.get("type"));
 	if (!kind) return { error: "Unknown kind of posting." };
-	const result = await submit(`/api/admin/${kind.type}/${Number(form.get("id"))}`, request, { method: "DELETE" });
-	return result.ok ? { message: "Deleted." } : result;
+	const path = `/api/admin/${kind.type}/${Number(form.get("id"))}`;
+	if (form.get("intent") === "delete") {
+		const result = await submit(path, request, { method: "DELETE" });
+		return result.ok ? { message: "Deleted." } : result;
+	}
+	const result: FormResult & { sent?: number } = await submit(`${path}/notify`, request, { method: "POST" });
+	return result.ok ? { message: `Emailed ${result.sent} ${result.sent === 1 ? "subscriber" : "subscribers"}.` } : result;
 }
 
 function status(row: Row, now: number): string {
@@ -89,6 +94,20 @@ export default function Postings({ loaderData: { images, lists, now }, actionDat
 									<td>{status(row, now)}</td>
 									<td>{formatDate(row.publishedAt ?? row.startedAt!)}</td>
 									<td className="row-actions">
+										{type !== "projects" && status(row, now) === "Published" && (
+											<Form
+												method="post"
+												onSubmit={(event) => {
+													if (!confirm(`Email subscribers about “${row.title}”? This can only be done once.`)) event.preventDefault();
+												}}
+											>
+												<input type="hidden" name="type" value={type} />
+												<input type="hidden" name="id" value={row.id} />
+												<button className="link-button" name="intent" value="notify" disabled={row.notifiedAt != null}>
+													{row.notifiedAt ? "Subscribers told" : "Tell subscribers"}
+												</button>
+											</Form>
+										)}
 										<Form
 											method="post"
 											onSubmit={(event) => {
@@ -98,7 +117,7 @@ export default function Postings({ loaderData: { images, lists, now }, actionDat
 										>
 											<input type="hidden" name="type" value={type} />
 											<input type="hidden" name="id" value={row.id} />
-											<button className="link-button danger" aria-label={`Delete ${row.title}`}>
+											<button className="link-button danger" name="intent" value="delete" aria-label={`Delete ${row.title}`}>
 												Delete
 											</button>
 										</Form>
