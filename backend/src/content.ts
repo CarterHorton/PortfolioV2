@@ -1,7 +1,9 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import type { Pool } from './db.ts'
+import { type Pool, type Queryable, transaction } from './db.ts'
 import { HttpError } from './errors.ts'
+
+export const JOURNAL_LIMIT = 2000
 
 export function slugify(title: string): string {
   return title
@@ -53,10 +55,24 @@ const projectInput = z
   })
   .transform(withSlug)
 
+const journalInput = z
+  .object({
+    projectId: id,
+    title,
+    slug,
+    description: z.string().trim().max(500).default(''),
+    body: z.string().trim().min(1, 'Write something first.').max(JOURNAL_LIMIT, `Journals are limited to ${JOURNAL_LIMIT} characters.`),
+    imageId,
+    published,
+    publishedAt: date.default(() => new Date()),
+  })
+  .transform(withSlug)
+
 type Resource = {
-  table: 'projects'
+  table: 'projects' | 'journals'
   input: z.ZodType<Record<string, unknown>>
   columns: Record<string, string>
+  imageLinks?: { table: 'journal_images'; column: 'journal_id' }
 }
 
 const resources: Record<string, Resource> = {
@@ -76,6 +92,29 @@ const resources: Record<string, Resource> = {
       endedAt: 'ended_at',
     },
   },
+  journals: {
+    table: 'journals',
+    input: journalInput,
+    columns: {
+      projectId: 'project_id',
+      title: 'title',
+      slug: 'slug',
+      description: 'description',
+      body: 'body',
+      imageId: 'image_id',
+      published: 'published',
+      publishedAt: 'published_at',
+    },
+    imageLinks: { table: 'journal_images', column: 'journal_id' },
+  },
+}
+
+async function linkImages(db: Queryable, resource: Resource, rowId: number, body: string): Promise<void> {
+  if (!resource.imageLinks) return
+  const { table, column } = resource.imageLinks
+  const ids = [...body.matchAll(/\/api\/images\/(\d{1,9})\b/g)].map((match) => Number(match[1]))
+  await db.query(`DELETE FROM ${table} WHERE ${column} = $1`, [rowId])
+  await db.query(`INSERT INTO ${table} (${column}, image_id) SELECT $1, id FROM images WHERE id = ANY($2)`, [rowId, ids])
 }
 
 function selectList(resource: Resource): string {
@@ -104,24 +143,32 @@ export function adminContentRoutes(pool: Pool): Router {
 
     router.post(`/${path}`, async (req, res) => {
       const data = input.parse(req.body)
-      const placeholders = names.map((_, index) => `$${index + 1}`).join(', ')
-      const { rows } = await pool.query(
-        `INSERT INTO ${table} (${names.join(', ')}) VALUES (${placeholders}) RETURNING id, slug`,
-        valuesOf(data),
-      )
-      res.status(201).json(rows[0])
+      const created = await transaction(pool, async (client) => {
+        const placeholders = names.map((_, index) => `$${index + 1}`).join(', ')
+        const { rows } = await client.query(
+          `INSERT INTO ${table} (${names.join(', ')}) VALUES (${placeholders}) RETURNING id, slug`,
+          valuesOf(data),
+        )
+        await linkImages(client, resource, rows[0].id, String(data.body ?? ''))
+        return rows[0]
+      })
+      res.status(201).json(created)
     })
 
     router.put(`/${path}/:id`, async (req, res) => {
       const rowId = id.parse(req.params.id)
       const data = input.parse(req.body)
-      const assignments = names.map((name, index) => `${name} = $${index + 2}`).join(', ')
-      const { rows } = await pool.query(
-        `UPDATE ${table} SET ${assignments}, updated_at = now() WHERE id = $1 RETURNING id, slug`,
-        [rowId, ...valuesOf(data)],
-      )
-      if (!rows[0]) throw new HttpError(404, 'Not found.')
-      res.json(rows[0])
+      const updated = await transaction(pool, async (client) => {
+        const assignments = names.map((name, index) => `${name} = $${index + 2}`).join(', ')
+        const { rows } = await client.query(
+          `UPDATE ${table} SET ${assignments}, updated_at = now() WHERE id = $1 RETURNING id, slug`,
+          [rowId, ...valuesOf(data)],
+        )
+        if (!rows[0]) throw new HttpError(404, 'Not found.')
+        await linkImages(client, resource, rowId, String(data.body ?? ''))
+        return rows[0]
+      })
+      res.json(updated)
     })
 
     router.delete(`/${path}/:id`, async (req, res) => {
@@ -138,13 +185,22 @@ const imageJson = (alias: string) =>
   `(SELECT json_build_object('id', i.id, 'alt', i.alt, 'width', i.width, 'height', i.height)
     FROM images i WHERE i.id = ${alias}.image_id) AS image`
 
+const visible = (alias: string) => `${alias}.published AND ${alias}.published_at <= now()`
+
 const projectSelect = `
   SELECT p.id, p.slug, p.title, p.description, p.tech, p.repo, p.demo_url AS "demoUrl",
-         p.started_at AS "startedAt", p.ended_at AS "endedAt", ${imageJson('p')}
+         p.started_at AS "startedAt", p.ended_at AS "endedAt", ${imageJson('p')},
+         stats.count AS "journalCount", stats.latest AS "latestJournalAt"
   FROM projects p
+  CROSS JOIN LATERAL (
+    SELECT count(*)::int AS count, max(j.published_at) AS latest
+    FROM journals j WHERE j.project_id = p.id AND ${visible('j')}
+  ) stats
   WHERE p.published`
 
-const projectOrder = 'ORDER BY (p.ended_at IS NULL) DESC, p.started_at DESC, p.id DESC'
+const projectOrder = 'ORDER BY (p.ended_at IS NULL) DESC, coalesce(stats.latest, p.started_at) DESC, p.id DESC'
+
+const journalSummary = `j.id, j.slug, j.title, j.description, j.published_at AS "publishedAt", ${imageJson('j')}`
 
 export function publicContentRoutes(pool: Pool): Router {
   const router = Router()
@@ -161,7 +217,32 @@ export function publicContentRoutes(pool: Pool): Router {
   })
 
   router.get('/projects/:slug', async (req, res) => {
-    res.json(await findProject(req.params.slug))
+    const project = await findProject(req.params.slug)
+    const { rows: journals } = await pool.query(
+      `SELECT ${journalSummary} FROM journals j WHERE j.project_id = $1 AND ${visible('j')} ORDER BY j.published_at DESC, j.id DESC`,
+      [project.id],
+    )
+    res.json({ ...project, journals })
+  })
+
+  router.get('/projects/:slug/journals/:journal', async (req, res) => {
+    const { rows } = await pool.query(
+      `SELECT ${journalSummary}, j.body, p.slug AS "projectSlug", p.title AS "projectTitle"
+       FROM journals j JOIN projects p ON p.id = j.project_id
+       WHERE p.published AND p.slug = $1 AND j.slug = $2 AND ${visible('j')}`,
+      [req.params.slug, req.params.journal],
+    )
+    if (!rows[0]) throw new HttpError(404, 'Journal not found.')
+    res.json(rows[0])
+  })
+
+  router.get('/journals', async (_req, res) => {
+    const { rows } = await pool.query(
+      `SELECT ${journalSummary}, p.slug AS "projectSlug", p.title AS "projectTitle"
+       FROM journals j JOIN projects p ON p.id = j.project_id
+       WHERE p.published AND ${visible('j')} ORDER BY j.published_at DESC, j.id DESC`,
+    )
+    res.json(rows)
   })
 
   return router
