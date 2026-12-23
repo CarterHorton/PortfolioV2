@@ -1,8 +1,9 @@
 import { ActivityChart } from "../components/activity-chart";
 import { ProjectCard } from "../components/card";
 import { Cell, Grid } from "../components/grid";
+import { OfflineNotice } from "../components/offline-notice";
 import { PageTitle } from "../components/page-title";
-import { load } from "../lib/api.server";
+import { loadIfOnline } from "../lib/api.server";
 import { formatAge } from "../lib/format";
 import { profile } from "../lib/profile";
 import { person, seo } from "../lib/seo";
@@ -19,13 +20,13 @@ export const meta: Route.MetaFunction = () =>
 
 export async function loader({ request }: Route.LoaderArgs) {
 	const [projects, github] = await Promise.all([
-		load<Project[]>("/api/projects", request),
-		load<GitHubSummary>("/api/github", request),
+		loadIfOnline<Project[]>("/api/projects", request),
+		loadIfOnline<GitHubSummary>("/api/github", request),
 	]);
-	return { projects: projects.slice(0, 3), github, now: Date.now() };
+	return { online: projects !== null, projects: projects?.slice(0, 3) ?? [], github, now: Date.now() };
 }
 
-export default function Hire({ loaderData: { projects, github, now } }: Route.ComponentProps) {
+export default function Hire({ loaderData: { online, projects, github, now } }: Route.ComponentProps) {
 	return (
 		<Grid>
 			<PageTitle title="Hire me" path={[{ label: "Hire-me" }]}>
@@ -58,18 +59,19 @@ export default function Hire({ loaderData: { projects, github, now } }: Route.Co
 				</Cell>
 			))}
 
+			{!online && <OfflineNotice />}
 			{projects.length > 0 && <h2>Recent projects</h2>}
 			{projects.map((project) => (
 				<ProjectCard key={project.id} project={project} now={now} />
 			))}
 
-			{(github.activity || github.recent.length > 0) && <h2>On GitHub</h2>}
-			{github.activity && (
+			{github && (github.activity || github.recent.length > 0) && <h2>On GitHub</h2>}
+			{github?.activity && (
 				<Cell sm={4} md={8} lg={8}>
 					<ActivityChart activity={github.activity} />
 				</Cell>
 			)}
-			{github.recent.length > 0 && (
+			{github && github.recent.length > 0 && (
 				<Cell sm={4} md={8} lg={4}>
 					<ul className="repo-list" aria-label="Recently updated repositories">
 						{github.recent.map((repo) => (

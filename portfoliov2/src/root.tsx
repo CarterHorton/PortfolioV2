@@ -84,22 +84,26 @@ export default function Root() {
 	);
 }
 
+const problems = {
+	missing: { title: "Page not found", path: "404", text: "There is nothing at this address. It may have moved in the rebuild." },
+	offline: {
+		title: "This part is offline",
+		path: "offline",
+		text: "The server that stores my projects, articles and email list is not answering. It usually comes back within a few minutes.",
+	},
+	broken: { title: "Something went wrong", path: "error", text: "This page hit an unexpected problem. Please try again." },
+};
+
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-	const known = isRouteErrorResponse(error);
-	const missing = known && error.status === 404;
+	const status = isRouteErrorResponse(error) ? error.status : 500;
+	const problem = status === 404 || status === 400 ? problems.missing : status === 503 ? problems.offline : problems.broken;
 	return (
 		<Shell>
-			<title>{missing ? "Page not found" : "Something went wrong"}</title>
+			<title>{problem.title}</title>
 			<Grid>
-				<PageTitle title={missing ? "Page not found" : "Something went wrong"} path={[{ label: missing ? "404" : "error" }]} />
+				<PageTitle title={problem.title} path={[{ label: problem.path }]} />
 				<div className="prose-block">
-					<p>
-						{missing
-							? "There is nothing at this address. It may have moved in the rebuild."
-							: known && typeof error.data === "string" && error.data
-								? error.data
-								: "This page hit an unexpected problem. Please try again."}
-					</p>
+					<p>{problem.text}</p>
 					<Link className="button" to="/">
 						Go to the home page
 					</Link>

@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import { ArticleCard, ProjectCard } from "../components/card";
 import { Cell, Grid } from "../components/grid";
-import { load } from "../lib/api.server";
+import { OfflineNotice } from "../components/offline-notice";
+import { loadIfOnline } from "../lib/api.server";
 import { profile } from "../lib/profile";
 import { person, seo } from "../lib/seo";
 import type { ArticleSummary, Project } from "../lib/types";
@@ -12,13 +13,13 @@ export const meta: Route.MetaFunction = () =>
 
 export async function loader({ request }: Route.LoaderArgs) {
 	const [projects, articles] = await Promise.all([
-		load<Project[]>("/api/projects", request),
-		load<ArticleSummary[]>("/api/articles", request),
+		loadIfOnline<Project[]>("/api/projects", request),
+		loadIfOnline<ArticleSummary[]>("/api/articles", request),
 	]);
-	return { project: projects.at(0), article: articles.at(0), now: Date.now() };
+	return { online: projects !== null && articles !== null, project: projects?.at(0), article: articles?.at(0), now: Date.now() };
 }
 
-export default function Home({ loaderData: { project, article, now } }: Route.ComponentProps) {
+export default function Home({ loaderData: { online, project, article, now } }: Route.ComponentProps) {
 	return (
 		<Grid>
 			<section className="hero">
@@ -33,6 +34,7 @@ export default function Home({ loaderData: { project, article, now } }: Route.Co
 					</Link>
 				</div>
 			</section>
+			{!online && <OfflineNotice />}
 			{project && (
 				<Cell sm={4} md={8} lg={6}>
 					<h2>What I'm working on</h2>

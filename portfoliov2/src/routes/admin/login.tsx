@@ -14,7 +14,8 @@ export async function action({ request }: Route.ActionArgs) {
 	const response = await send("/api/admin/login", request, {
 		method: "POST",
 		body: { username: form.get("username"), password: form.get("password") },
-	});
+	}).catch(() => null);
+	if (!response) return data<FormResult>({ error: "The server is not answering right now. Please try again in a minute." }, { status: 503 });
 	if (!response.ok) return data((await response.json()) as FormResult, { status: response.status });
 	throw redirect("/admin", { headers: { "Set-Cookie": response.headers.get("set-cookie") ?? "" } });
 }

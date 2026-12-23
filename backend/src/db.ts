@@ -7,7 +7,7 @@ export type Queryable = Pick<pg.PoolClient, 'query'>
 const migrationsDir = new URL('../migrations/', import.meta.url)
 
 export function createPool(connectionString: string): Pool {
-  const pool = new pg.Pool({ connectionString })
+  const pool = new pg.Pool({ connectionString, connectionTimeoutMillis: 3000 })
   pool.on('error', (error) => console.error('Idle database connection failed', error))
   return pool
 }
