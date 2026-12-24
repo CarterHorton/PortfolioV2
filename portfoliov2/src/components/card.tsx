@@ -53,9 +53,11 @@ export function ProjectCard({ project, now, bare }: { project: Project; now: num
 		<PostingCard to={`/projects/${project.slug}`} title={project.title} description={project.description} image={project.image} bare={bare}>
 			<span>{project.endedAt ? `Finished ${formatDate(project.endedAt)}` : "In progress"}</span>
 			{worked && !project.endedAt && <span>Worked on {formatAge(worked, now)}</span>}
-			<span>
-				{project.journalCount} {project.journalCount === 1 ? "journal" : "journals"}
-			</span>
+			{project.journalCount > 0 && (
+				<span>
+					{project.journalCount} {project.journalCount === 1 ? "journal" : "journals"}
+				</span>
+			)}
 		</PostingCard>
 	);
 }
