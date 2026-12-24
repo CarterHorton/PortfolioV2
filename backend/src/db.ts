@@ -7,7 +7,7 @@ export type Queryable = Pick<pg.PoolClient, 'query'>
 const migrationsDir = new URL('../migrations/', import.meta.url)
 
 export function createPool(connectionString: string): Pool {
-  const pool = new pg.Pool({ connectionString, connectionTimeoutMillis: 3000 })
+  const pool = new pg.Pool({ connectionString, connectionTimeoutMillis: 3000, statement_timeout: 10_000 })
   pool.on('error', (error) => console.error('Idle database connection failed', error))
   return pool
 }
@@ -30,6 +30,7 @@ export async function transaction<T>(pool: Pool, work: (client: pg.PoolClient) =
 export async function migrate(pool: Pool): Promise<void> {
   const files = (await readdir(migrationsDir)).filter((name) => name.endsWith('.sql')).sort()
   await transaction(pool, async (client) => {
+    await client.query('SET LOCAL statement_timeout = 0')
     await client.query('SELECT pg_advisory_xact_lock(727001)')
     await client.query('CREATE TABLE IF NOT EXISTS migrations (name text PRIMARY KEY)')
     const { rows } = await client.query<{ name: string }>('SELECT name FROM migrations')

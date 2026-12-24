@@ -13,3 +13,7 @@ test('one visitor cannot use up the daily email allowance', async () => {
   assert.deepEqual([(await signUp('a')).status, (await signUp('b')).status, (await signUp('c')).status], [202, 202, 429])
   assert.equal(app.outbox.length, 2)
 })
+
+test('a runaway database query is stopped', async () => {
+  await assert.rejects(app.pool.query('SELECT pg_sleep(12)'), /statement timeout/)
+})
