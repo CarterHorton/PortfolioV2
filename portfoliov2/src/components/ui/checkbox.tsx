@@ -10,7 +10,7 @@ function Checkbox({ className, ...props }: Omit<React.ComponentProps<"input">, "
         type="checkbox"
         data-slot="checkbox"
         className={cn(
-          "peer size-5 cursor-pointer appearance-none rounded-sm border border-input bg-background transition-colors outline-none checked:border-primary checked:bg-primary focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card dark:checked:bg-primary",
+          "peer size-5 cursor-pointer appearance-none rounded-sm border border-input bg-transparent transition-colors outline-none checked:border-primary checked:bg-primary focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background dark:checked:bg-primary",
           className
         )}
         {...props}
