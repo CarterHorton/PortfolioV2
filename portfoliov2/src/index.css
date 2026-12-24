@@ -744,6 +744,12 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .card-arrow {
+      transition: translate 0.35s var(--ease-out);
+    }
+    [data-slot="card"]:is(:hover, :focus-within) .card-arrow {
+      translate: 0.25rem;
+    }
     [data-slot="card"],
     [data-slot="card"]::before {
       transition:

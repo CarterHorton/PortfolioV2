@@ -1,3 +1,4 @@
+import { ArrowRightIcon } from "lucide-react";
 import { Link } from "react-router";
 import type { ArticleSummary, Image, JournalSummary, Project } from "../lib/types";
 import { formatAge, formatDate } from "../lib/format";
@@ -28,10 +29,11 @@ function PostingCard({ to, title, description, image, bare = false, children }: 
 				</CardContent>
 			)}
 			<CardHeader>
-				<CardTitle>
+				<CardTitle className="flex justify-between gap-4">
 					<h3>
 						<Link to={to}>{title}</Link>
 					</h3>
+					<ArrowRightIcon aria-hidden="true" className="card-arrow size-5 shrink-0 text-link" />
 				</CardTitle>
 				{description && <CardDescription>{description}</CardDescription>}
 			</CardHeader>
