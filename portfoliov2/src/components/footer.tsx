@@ -6,7 +6,7 @@ export function Footer() {
 	return (
 		<footer>
 			<Grid>
-				<Panel lg={6}>
+				<Panel>
 					<div className="footer-row">
 						<a href={`mailto:${profile.email}`}>{profile.email}</a>
 						<a href={profile.github}>GitHub</a>
