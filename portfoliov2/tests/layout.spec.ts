@@ -83,3 +83,11 @@ test("every section sits on a solid panel between grid lines, and the lines show
 		}
 	}
 });
+
+test("headings are bold", async ({ page }) => {
+	await page.goto("/");
+	for (const level of [1, 2, 3]) {
+		const weight = await page.getByRole("heading", { level }).first().evaluate((element) => Number(getComputedStyle(element).fontWeight));
+		expect(weight, `h${level}`).toBeGreaterThanOrEqual(600);
+	}
+});

@@ -122,12 +122,14 @@
   h2,
   h3 {
     font-family: var(--mono);
+    font-weight: 600;
     line-height: 1.2;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
   h1 {
     margin: 0;
+    font-weight: 700;
     color: var(--link);
     font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.25rem);
     letter-spacing: -0.03em;
