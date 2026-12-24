@@ -63,6 +63,7 @@ test("a form keeps what was typed when the backend disappears, and works again a
 	try {
 		await page.getByRole("button", { name: "Sign up" }).click();
 		await expect(page.getByText("The server is not answering right now")).toBeVisible({ timeout: 10_000 });
+		await page.waitForTimeout(5000);
 		await expect(page.getByLabel("Email")).toHaveValue(address);
 	} finally {
 		await start("api");

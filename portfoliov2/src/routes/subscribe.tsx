@@ -1,4 +1,4 @@
-import { Form, useNavigation } from "react-router";
+import { data, Form, useNavigation } from "react-router";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
 import { CheckField, FormField, Notice } from "../components/field";
@@ -20,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
 	const form = await request.formData();
-	return submit("/api/subscribers", request, {
+	const result = await submit("/api/subscribers", request, {
 		method: "POST",
 		body: {
 			email: form.get("email"),
@@ -29,6 +29,8 @@ export async function action({ request }: Route.ActionArgs) {
 			projectIds: form.getAll("project").map(Number),
 		},
 	});
+	// An error status keeps React Router from reloading the page's data, which would replace the form if the backend is offline.
+	return data(result, { status: result.ok ? 200 : 400 });
 }
 
 export default function Subscribe({ loaderData: { projects, followed }, actionData }: Route.ComponentProps) {
