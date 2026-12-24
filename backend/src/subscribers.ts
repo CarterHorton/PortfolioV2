@@ -36,12 +36,12 @@ const signup = z.object({
 })
 const tokenInput = z.object({ token: z.string().min(1).max(200) })
 
-export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: string, signupsPerHour: number): Router {
+export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: string, signupsPerDay: number): Router {
   const router = Router()
   const limiter: RequestHandler = rateLimit({
-    windowMs: 60 * 60 * 1000,
-    limit: signupsPerHour,
-    message: { error: 'Too many sign-ups from here. Try again in an hour.' },
+    windowMs: 24 * 60 * 60 * 1000,
+    limit: signupsPerDay,
+    message: { error: 'Too many sign-ups from here. Try again tomorrow.' },
   })
 
   router.post('/subscribers', limiter, async (req, res) => {

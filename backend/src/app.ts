@@ -19,7 +19,7 @@ export type AppOptions = {
   cookieSecure: boolean
   sessionSecret: string
   loginAttempts?: number
-  signupsPerHour?: number
+  signupsPerDay?: number
 }
 
 export function createApp(options: AppOptions): Express {
@@ -41,7 +41,7 @@ export function createApp(options: AppOptions): Express {
   app.use('/internal', internalRoutes(pool))
   app.use('/api/images', publicImageRoutes(pool, uploadDir, auth.readSession))
   app.use('/api', publicContentRoutes(pool, github))
-  app.use('/api', publicSubscriberRoutes(pool, mailer, siteUrl, options.signupsPerHour ?? 10))
+  app.use('/api', publicSubscriberRoutes(pool, mailer, siteUrl, options.signupsPerDay ?? 20))
   app.use('/api/admin', auth.readSession, auth.routes, auth.requireAdmin)
   app.get('/api/admin/me', (_req, res) => {
     res.json({ ok: true })

@@ -34,7 +34,7 @@ export async function startApp(overrides: Partial<AppOptions> = {}) {
     uploadDir,
     cookieSecure: false,
     sessionSecret: 'only for tests',
-    signupsPerHour: 1000,
+    signupsPerDay: 1000,
     ...overrides,
   })
   const server = app.listen(0, '127.0.0.1')
