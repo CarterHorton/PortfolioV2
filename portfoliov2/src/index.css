@@ -395,7 +395,7 @@
   .section-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
+    align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
     padding-right: var(--pad);
@@ -409,10 +409,12 @@
     padding: 0 var(--pad) 1.5rem;
   }
   .search {
-    display: grid;
-    gap: 0.25rem;
-    padding: 1rem 0 1rem var(--pad);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0 0.75rem var(--pad);
     font-size: 0.9rem;
+    white-space: nowrap;
   }
   .empty {
     padding: 1rem var(--pad);
