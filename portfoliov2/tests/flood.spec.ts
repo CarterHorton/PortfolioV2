@@ -24,3 +24,10 @@ for (const [kind, sameVisitor] of [
 		await visitor.dispose();
 	});
 }
+
+test("only the admin area accepts large uploads", async ({ request }) => {
+	const data = "x".repeat(200_000);
+	expect((await request.post("/api/subscribers", { data })).status()).toBe(413);
+	expect((await request.post("/subscribe", { data })).status()).toBe(413);
+	expect((await request.post("/api/admin/articles", { data })).status()).not.toBe(413);
+});
