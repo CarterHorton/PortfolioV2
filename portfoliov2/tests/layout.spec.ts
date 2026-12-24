@@ -69,6 +69,8 @@ test("every section sits on a solid panel between grid lines, and the lines show
 				return {
 					top: box.top,
 					bottom: box.bottom,
+					left: box.left,
+					right: box.right,
 					opacity: canvas.getImageData(0, 0, 1, 1).data[3],
 					offLine: Math.max(offLine(box.left - grid.left), offLine(box.right - grid.left)),
 				};
@@ -78,7 +80,7 @@ test("every section sits on a solid panel between grid lines, and the lines show
 		for (const [index, panel] of panels.entries()) {
 			expect(panel.opacity, `${path} panel ${index} is solid`).toBe(255);
 			expect(panel.offLine, `${path} panel ${index} ends on grid lines`).toBeLessThan(1.5);
-			const next = panels.slice(index + 1).find(({ top }) => top > panel.top + 1);
+			const next = panels.slice(index + 1).find(({ top, left, right }) => top > panel.top + 1 && left < panel.right && right > panel.left);
 			if (next) expect(next.top - panel.bottom, `${path} gap under panel ${index}`).toBeGreaterThanOrEqual(24);
 		}
 	}

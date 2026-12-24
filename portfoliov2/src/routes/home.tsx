@@ -23,7 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Home({ loaderData: { online, project, article, now } }: Route.ComponentProps) {
 	return (
 		<Grid>
-			<Panel lg={8}>
+			<Panel lg={8} tall>
 				<section className="hero">
 					<h1>{profile.role}</h1>
 					<p>{profile.intro}</p>
@@ -41,15 +41,15 @@ export default function Home({ loaderData: { online, project, article, now } }: 
 					</div>
 				</section>
 			</Panel>
-			{!online && <OfflineNotice />}
+			{!online && <OfflineNotice beside />}
 			{project && (
-				<Panel lg={6}>
+				<Panel lg={4}>
 					<h2>What I'm working on</h2>
 					<ProjectCard project={project} now={now} bare />
 				</Panel>
 			)}
 			{article && (
-				<Panel lg={6}>
+				<Panel lg={4}>
 					<h2>Latest article</h2>
 					<ArticleCard article={article} bare />
 				</Panel>

@@ -2,9 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { profile } from "../lib/profile";
 import { Panel } from "./grid";
 
-export function OfflineNotice() {
+export function OfflineNotice({ beside = false }: { beside?: boolean }) {
 	return (
-		<Panel lg={8}>
+		<Panel lg={beside ? 4 : 8} tall={beside}>
 			<Card>
 				<CardHeader>
 					<CardTitle>

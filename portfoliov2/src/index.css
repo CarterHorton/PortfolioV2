@@ -314,10 +314,14 @@
     top: 1rem;
   }
 
+  .panel:has(> .hero) {
+    align-content: stretch;
+  }
   .hero {
     display: grid;
     gap: 1.5rem;
-    padding: clamp(2.5rem, 9vh, 6rem) var(--pad);
+    align-content: center;
+    padding: 2.5rem var(--pad);
   }
   .hero h1 {
     max-width: 18ch;
