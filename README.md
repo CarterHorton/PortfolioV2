@@ -2,7 +2,7 @@
 
 - `portfoliov2/`: the website (React Router with server rendering, TypeScript, React Compiler). Goals and style are in its README.
 - `backend/`: the API (Express, PostgreSQL). The original plan is in `BACKEND.md`.
-- `nginx/`: sends `/api/` to the backend and everything else to the website. One domain, so no CORS.
+- `nginx/`: sends `/api/` to the backend and everything else to the website. One domain, so no CORS. It also limits how fast each visitor can make requests, telling visitors apart by the `CF-Connecting-IP` header. Only the Cloudflare tunnel may reach this port: anyone connecting directly could fake that header.
 
 ## Run it
 
