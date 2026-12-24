@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { admin } from "./seed.ts";
 
 test("the home page introduces Carter, the active project and the newest article", async ({ page }) => {
 	await page.goto("/");
@@ -93,3 +94,26 @@ for (const colorScheme of ["light", "dark"] as const) {
 		expect(ratio).toBeGreaterThan(4.5);
 	});
 }
+
+test("an article suggests the three newest others", async ({ page, browserName }, { project }) => {
+	test.skip(browserName !== "chromium" || project.name === "iphone", "The list is chosen by the server.");
+	await page.request.post("/api/admin/login", { data: admin });
+	const run = Date.now();
+	const ids: number[] = [];
+	try {
+		for (const day of [6, 7, 8, 9]) {
+			const created = await page.request.post("/api/admin/articles", {
+				data: { title: `Read ${day} ${run}`, slug: `read-${day}-${run}`, description: "Next.", body: "Text.", published: true, publishedAt: `2026-12-0${day}` },
+			});
+			ids.push((await created.json()).id);
+		}
+		const next = page.getByRole("region", { name: "Read next" });
+		await page.goto(`/articles/read-9-${run}`);
+		await expect(next.getByRole("heading", { level: 3 })).toHaveText(["Hosting at home", `Read 8 ${run}`, `Read 7 ${run}`]);
+		await next.getByRole("link", { name: `Read 8 ${run}` }).click();
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Read 8 ${run}`);
+		await expect(next.getByRole("heading", { level: 3 })).toHaveText(["Hosting at home", `Read 9 ${run}`, `Read 7 ${run}`]);
+	} finally {
+		for (const id of ids) await page.request.delete(`/api/admin/articles/${id}`);
+	}
+});

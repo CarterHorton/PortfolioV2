@@ -1,15 +1,17 @@
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Picture } from "../components/card";
+import { ArticleCard, Picture } from "../components/card";
 import { Grid, Panel } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { Prose } from "../components/prose";
-import { load } from "../lib/api.server";
+import { load, loadIfOnline } from "../lib/api.server";
 import { formatDate } from "../lib/format";
 import { renderMarkdown } from "../lib/markdown.server";
 import { posting, seo } from "../lib/seo";
-import type { Article } from "../lib/types";
+import type { Article, ArticleSummary } from "../lib/types";
 import type { Route } from "./+types/article";
+
+const NEXT_COUNT = 3;
 
 export const meta: Route.MetaFunction = ({ loaderData }) =>
 	loaderData
@@ -24,11 +26,15 @@ export const meta: Route.MetaFunction = ({ loaderData }) =>
 		: [];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-	const { body, ...article } = await load<Article>(`/api/articles/${encodeURIComponent(params.slug)}`, request);
-	return { article, html: await renderMarkdown(body) };
+	const [{ body, ...article }, newest] = await Promise.all([
+		load<Article>(`/api/articles/${encodeURIComponent(params.slug)}`, request),
+		loadIfOnline<ArticleSummary[]>("/api/articles", request),
+	]);
+	const next = (newest ?? []).filter(({ slug }) => slug !== article.slug).slice(0, NEXT_COUNT);
+	return { article, next, html: await renderMarkdown(body) };
 }
 
-export default function ArticlePage({ loaderData: { article, html } }: Route.ComponentProps) {
+export default function ArticlePage({ loaderData: { article, next, html } }: Route.ComponentProps) {
 	return (
 		<Grid>
 			<PageTitle title={article.title} path={[{ label: "Articles", to: "/articles" }, { label: `${article.slug}.md` }]}>
@@ -50,6 +56,14 @@ export default function ArticlePage({ loaderData: { article, html } }: Route.Com
 					</p>
 				</article>
 			</Panel>
+			{next.length > 0 && (
+				<Panel label="Read next">
+					<h2>Read next</h2>
+					{next.map((other) => (
+						<ArticleCard key={other.slug} article={{ ...other, image: null }} />
+					))}
+				</Panel>
+			)}
 		</Grid>
 	);
 }
