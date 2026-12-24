@@ -5,7 +5,7 @@ export function Tags({ names, label }: { names: string[]; label: string }) {
 		<ul className="flex flex-wrap gap-2" aria-label={label}>
 			{names.map((name) => (
 				<li key={name}>
-					<Badge variant="secondary">{name}</Badge>
+					<Badge variant="outline">{name}</Badge>
 				</li>
 			))}
 		</ul>
