@@ -19,7 +19,7 @@ export function ActivityChart({ activity }: { activity: Activity }) {
 		<figure className="activity">
 			<figcaption>{summary}</figcaption>
 			<div className="activity-scroll">
-				<div className="activity-grid" role="img" aria-label={summary} onPointerLeave={() => setPicked(null)}>
+				<div className="activity-grid" data-short={days.length <= 31 || undefined} role="img" aria-label={summary} onPointerLeave={() => setPicked(null)}>
 					{days.map((day, index) => (
 						<span
 							key={day.date}
