@@ -91,3 +91,15 @@ test("headings are bold", async ({ page }) => {
 		expect(weight, `h${level}`).toBeGreaterThanOrEqual(600);
 	}
 });
+
+test("the bar above a row of cards reaches the edge of the panel when the row is not full", async ({ page }) => {
+	await page.goto("/projects/portfolio-rebuild");
+	const card = page.locator('.panel > .cell:last-child > [data-slot="card"]');
+	await expect(card).toHaveCount(1);
+	const rest = await card.evaluate((element) => {
+		const style = getComputedStyle(element, "::after");
+		const right = element.getBoundingClientRect().left + parseFloat(style.left) + parseFloat(style.width);
+		return right - element.closest(".panel")!.getBoundingClientRect().right;
+	});
+	expect(rest).toBeGreaterThanOrEqual(0);
+});

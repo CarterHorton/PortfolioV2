@@ -356,6 +356,16 @@
     scale: 0 1;
     transform-origin: left;
   }
+  .panel > .cell:last-child > [data-slot="card"]::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 100%;
+    width: 100vw;
+    height: 1px;
+    background: var(--bar);
+    pointer-events: none;
+  }
   [data-slot="card"]:has(h3 a):hover {
     background: var(--muted);
   }
