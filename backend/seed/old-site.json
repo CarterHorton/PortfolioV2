@@ -1,0 +1,142 @@
+[
+  {
+    "title": "Portfolio Database",
+    "description": "Creating this website has been a blast, but I think that it is about time to start creating some data to flood this site with, and put my programming skills to the test. \nThis project is to track the progress of creating the database for my website, and for managing it in the future. I want to create dashboard so that I am able to adjust add and delete data.\nIt is also important to make sure that that data is secured behind levels of security. Super excited to have this go live.",
+    "startedAt": "2026-06-03",
+    "endedAt": "2026-06-08",
+    "journals": [
+      {
+        "title": "Expressed Progress",
+        "body": "This project is being created using express.js. I have used express in the past, so after a quick refresher I was able to get some of the API stuff set up. Currently I am making request via the .rest extension in VS code, but it is helping me to get an idea of how things work",
+        "publishedAt": "2026-06-03"
+      },
+      {
+        "title": "Authorization",
+        "body": "I was able to set up some authorization using jsonWebTokens in express. Since I only have one user that needs to access the backend, namely myself, I only made one user and thus did not need a database. I love that I can just call some middleware and have that authenticate the token, rather than manually worry about it at each endpoint.",
+        "publishedAt": "2026-06-03"
+      },
+      {
+        "title": "Front-End Connection",
+        "body": "I finally was able to get some connection to the frontend. Since I am programming in angular I was able to use a @for loop to iterate over a list of journal and project entries for the website. So I simply make a call to the backend requesting all of their journals and pass that in and angular takes care of the rest.",
+        "publishedAt": "2026-06-03"
+      },
+      {
+        "title": "Insert Into",
+        "body": "Next up was creating some connections to allow me to post, get, patch, and delete. For this I had to make a whole new page and a service I called ApiHandler. Angular has a really cool thing where you can define a service, then call its functions and interfaces from another file. I guess I shouldn't be that impressed, but it did save me so much pain to be able to handle all of my backend connections in one place.",
+        "publishedAt": "2026-06-03"
+      },
+      {
+        "title": "Authorization (Cookies)",
+        "body": "This was the biggest pain that I had yet for this project. First of all I needed to get the ngx-cookie-service to be able to use cookies within my angular application. This required me to do the worst part of my job: updating software. My angular version was not compatible with the version of cookie-service that I wanted to use. But an hour later and I was able to get the cookie package installed via npm. After that it was super intuitive to set up the cookies to automatically pass and store the tokens within system memory.",
+        "publishedAt": "2026-06-03"
+      },
+      {
+        "title": "CRUD",
+        "body": "This is an exciting moment, all the endpoints and buttons work how intended. I am truly disappointed none of you will get to see the backend (not legally at least). But as I write this I realize I have, as a sophomore in college who has never taken a database class, created a create read update delete (CRUD) webapp entirely on my own.",
+        "publishedAt": "2026-06-03"
+      },
+      {
+        "title": "PRODUCTION",
+        "body": "From the way you see it I posted all of these on the same day. That would be because production runs on a separate computer so I had to set it up and type in all this content on one day. One way or another, WELCOME to my first ever full stack application made during the efforts of about 3 combined weeks of effort. Thank you for coming to the site. ",
+        "publishedAt": "2026-06-03"
+      }
+    ]
+  },
+  {
+    "title": "USB encryption",
+    "description": "I recently bought a raspberry pi. Being on a college campus I am not allowed to do any of the fun things with it, like trying to set up a NAS for my USB’s as that is against college policy. One of the projects that I thought that I could do with it was make it as a file encryptor for my USB flash drives that sit in my desk.\n\nWhy do this project?\n\nThis project is mostly just to get me comfortable making projects from idea’s and improving on them. It does also have the added benefit that if someone were to break into my room to steal my USB drives they would be encrypted, and without knowing the passwords, and processes to decrypt the file it would remain that way.",
+    "startedAt": "2026-06-05",
+    "endedAt": null,
+    "journals": [
+      {
+        "title": "USB- Encryption Attempt 1",
+        "body": "I was able to throw together a relatively quick bit of code that would look through every file in the USB and attempt to encrypt the file. In a perfect world, with perfect hardware this program would have hypothetically worked. Instead it encrypted half the flash drive and forced the drive into a read-only state to protect the rest of the data.\n\nRemedy –\n\nI was able to fix the flash drive using fsck Linux command which gave me the ability to repair the drive enough to eject it and re-mount. After that I started working on a new algorithm that would not freak the drive out.",
+        "publishedAt": "2026-06-05"
+      },
+      {
+        "title": "USB- Encryption Attempt 2",
+        "body": "After talking with Grok, a popular AI model, I determined that because I did not program in proper precautions to the flash drive, the USB was improperly reporting when it was done writing and reading. Particularly when it got to the big files this became a problem and cause some corruption. The new version included some OS level protections for the drive.\n\nChanges - \n\nEnsuring proper closing of the file was an important step to make sure that the OS wasn’t leaving multiple connections open, or closing them to soon.\nAnother change was having the program write to an intermediate file, then replacing the original file with the intermediate file, so that if a problem occurred during the write, the original data wouldn’t get corrupted. This prevents a power blip from eliminating the entirety of the file.\nThe last change that I made was a short 0.01 second timer in-between encryptions, since the flash drive is old I wanted to give it a second in-between encryptions so as not to overload the poor flash drive that I was testing on.",
+        "publishedAt": "2026-06-05"
+      },
+      {
+        "title": "USB- Encryption Attempt 3",
+        "body": "One of the only problems that I had with the last iteration was that it requires me to run two separate python files to encrypt and decrypt the file. One was needed to get the folder tree, and one to encrypt the files in those folders. I wanted to make a single executable using PYinstaller. So I loaded up a new venv and got to work on a single python file that would do the same thing. After a little bit of work I had what I thought would work. Only I didn’t test which files the program was seeing before implementing the encryption. (This will come back to haunt me).\n\nProblem - \n\nWhen I ran the program before turning it into the executable file it worked great, encrypting all the files, and logging each encryption. After it finished with the USB drive though it proceeded to encrypt everything in the venv folder in which the program was running, this included the .key file that was just used for encrypting the USB, and the python program.\nThis eliminates not only any attempt at debugging the program, but also recovery of the encrypted data.\n\nLearning Points - \n\nI learned two things from this, don’t encrypt data that you aren’t ok with losing. Not while testing at least. I did end up losing most of the data from that USB, although it did miss the top directory, which had all the files I was happy to keep.\nI also learned how helpful incremental development can be. Had I just slowed down enough to look at all the files it intended to encrypt before running encryption, I could have prevented the data loss.",
+        "publishedAt": "2026-06-05"
+      },
+      {
+        "title": "USB- Encryption Attempt 4",
+        "body": "While thinking back about the last attempt I remembered something that I saw in the logs. A empty space at the end of the outputs for the list of folders. So, I re-wrote the program, changing the way that the program stored the folders, and got it working as intended on the small drive that I had. But like I said, this program was supposed to be to encrypt computer backups so that I don’t have to worry about people trying to steal my USB’s that I am backing my stuff up on.\n\nA New Problem - \n\nSo I pulled one out that had a zipped version of my OneDrive. Since my raspberry pi is a pi 4 with only 2 GB of RAM, it ran out of space whenever it tried to store the entirety of the zip into memory to be encrypted. This, caused a OS level SIGKILL to be sent, which cannot be caught by python. This will be a pain to try to fix. But I want to see if there is a way that I can make it so that it does not load the entire thing into RAM. My professor tells us that we should treat every resource given to us as if it was sent from God. I intend to use this RAM as efficiently as possible. One thing that I do not want to attempt to do is simply skip this file. I want to encrypt everything that I can. I’ll keep you updated.",
+        "publishedAt": "2026-06-05"
+      }
+    ]
+  },
+  {
+    "title": "The Portfolio Website",
+    "description": "Now that my backend is working and I am able to adjust it as I need to I want to start working on making this website more user friendly and pretty. I am not a graphic designer, and have not so much as taken a class on how to lay out a website properly. But armed with the little knowledge that I have from YouTube, I will try my best. Again feel free to shoot me an email if you have any ideas of how things might be made a little better.",
+    "startedAt": "2026-06-08",
+    "endedAt": null,
+    "journals": [
+      {
+        "title": "A Folder Tab",
+        "body": "As you may have noticed if for some reason you've been following the progress of this website over the past few weeks, I just made a change to this very journal tab. Now when journals are loaded they will come with the name of the project that they are tied to. I noticed that even though I was getting all of the journals, I had no idea what project they were a part of. I think this little UI design helps with that very real problem. I think I might work on lazy loading next. This things getting a little slow. Besides, you don't want to read all my journals, right?",
+        "publishedAt": "2026-06-08"
+      },
+      {
+        "title": "418 - I'm a teapot",
+        "body": "I am currently working on a few changes to the website to help with load speeds as well repeat visit speeds. Since I am hosting this website on a personal device and routing it through Cloudflare. I am able to change some of the request settings such as the cache speeds through the settings in the dashboards that Cloudflare provides for free. BTW if you are wanting a really cheap and secure way to host your website Cloudflare tunnels are a great way to do that. Anyways, while I was setting up some cache settings for specific response headers I found this one. Error code 418 - I'm a teapot. This was an April fools joke in 1998 and 2014 that basically says that the server refuses to brew coffee because it is, permanently, a teapot. Basically how it would be used is if a user wanted to do something that the server was never fundamentally designed to do. I thought that this was hilarious and wanted to share it as a part of my journey in building and maintaining this website.",
+        "publishedAt": "2026-06-16"
+      },
+      {
+        "title": "Speed boost",
+        "body": "So, Cloudflare has this thing in their dashboard that lets you test a websites speeds. I've been working with that and some AI to figure out what was slowing down my websites load speeds and causing horrible page reloading that would push stuff around the DOM until the page finished loading. It started off with a 66% before I did anything. So I lowered the quality of my images and that brought it up to a 73%. So I went back to work. I figured out a few major points of variability. Firstly the hero image, which is the largest file size on this site was taking 200ms+ before it would even send a request. Since this is one of the first things that uses will see when visiting the site I made sure that on first load of the site that is one of the first things that is loaded. Secondly the footer was not created super great which was causing the CLS (Cumulative Layout Shift) to shoot up drastically. The fix was to make sure that the main part of the content took up at least 100vh, then placed the footer at the very bottom. Along with that and a few other tweaks I was able to bring my score on page load time from the original 66 to a score of 85. Happy to make progress and bring better quality to my work.",
+        "publishedAt": "2026-06-17"
+      },
+      {
+        "title": "Server Documentation",
+        "body": "Up to this point the server has been running off of hopes and dreams. I set up the nginx server in a highly caffeinated and AI induced weekend. Through esoteric commands given by the AI I was able to get the server up in the one weekend that I would have access to the GUI. To be short, I had no idea how the nginx server worked, and should the computer explode the server would be down for a very long time. But fear no more. Using a virtual machine running on my laptop, given 4GB of RAM I was able to make a replica of the server, and I can now confidently say that I know how to rebuild if something breaks beyond repair. \nThrough this I've been able to learn a little bit about my personal relationship with AI. It is great for SCRIMS. It excels at creating things that didn't exist before and getting a basic version working, but they can also be a catastrophe. Since I didn't take the time to learn how nginx and Cloudflare would connect at first, if something went down after a week, things could have been very bad. The problem isn't necessarily with the AI, the problem is with me. AI is incredibly useful, but as for me, it doesn't overshadow what I see as a deep seeded need to know how it works. If I don't know how it's holding together it is impossible to determine if it is holding on by a thread or a strong rope. It becomes a Blackbox. I don't like Blackbox code.",
+        "publishedAt": "2026-06-19"
+      },
+      {
+        "title": "Lazy Loading",
+        "body": "It took me a while to get the courage to start on this project, but in the end it wasn't super difficult. Basically, as I add more journals and projects to the website, I don't need them all coming in at once to the website. So I added a small button that allows the user to push Show More to see 5 more projects. I was able to do this by adding a new API endpoint that only returns 5 elements, then gets a certain offset so that I am not getting the same elements over and over again. The endpoint takes an offset and returns the next one the server needs to use. This means that all the front end has to do is hold onto that number and pass it in the next time that a user request more data.",
+        "publishedAt": "2026-06-21"
+      },
+      {
+        "title": "6 Weeks in Industry",
+        "body": "The past 6 weeks I've been working at my college helping them to build tools. Since being there I have learned just how much better I can make this site. The first thing that I want to do it bring some additional functionality, but that means overhauling my back end. The original back end stores data in ways that are nothing close to industry standard. The docker container starts by running a python script to see if the tables have been created yet, if they haven't it creates them from scratch. I did this so that I could easily transfer the docker container over to my server. Looking back it is quite laughable and the definition of an MVP. This app has taught me so much, and I want to learn how to make it even better. It might be slow, as I am starting my junior year of college, but changes are coming. Soon maybe you'll even be able to log in with an email to receive updates on when these post come out Who knows?",
+        "publishedAt": "2026-08-19"
+      },
+      {
+        "title": "AI exist. I just don't care",
+        "body": "I know the website looks crappy. I know that it isn't the best, or most attractive, but it has something that very few websites have these days. It was made by a human. It had care put into. It was designed. I thought about it. So could the website look better? Could it probably be less buggy? Could it probably actually be pretty cool? Yes, Yes, and No. Making a website with a coding agent takes all of 3 days for a full stack website. That being said. I am working on a better version of the app that I hope you will all be able to enjoy. Pictures, articles on what I am learning, and maybe even a youtube channel. I don't know yet, and that is the fun part. So stay tuned, and don't get too attached to this crappy thing.",
+        "publishedAt": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "title": "Learning Networking",
+    "description": "I've been given a 5 port network router. Over the course of the next semester or so I am looking forward to learning some of the basics of setting up networks, managing endpoints, and home-labing. One of the specific things that I am wanting to try is clustering on a very small level, basically connecting my compute power on my laptop and raspberry pi into the compute power on my main desktop. I honestly don't even know what is possible, so I am excited to learn.",
+    "startedAt": "2026-09-02",
+    "endedAt": null,
+    "journals": [
+      {
+        "title": "Off the Grid",
+        "body": "Today I was able to connect my laptop and my pi together onto the same switch. I was able to run a nmap scan of the network and see the ip address from my laptop for my pi. I turned off DHCP, so the IP addresses are all manually configured right now. I still have no idea how to actually talk to one or the other, but at least now I can see them; and I can now put on my resume that I have set up my own private network for internal uses. I just won't put that the only use is learning how to scan a network.",
+        "publishedAt": "2026-09-02"
+      }
+    ]
+  },
+  {
+    "title": "Cached Out",
+    "description": "Cached out is the first of a few actual apps that I am making. This one was made entirely with AI, so if you want to see something that is actually good go check it out at cachedout.carterbhorton.com. It is a budgeting app where you can challenge your friends to make money on the side and to try new things as well as see who can manage to save the most money.",
+    "startedAt": "2026-12-16",
+    "endedAt": "2026-12-16",
+    "journals": [
+      {
+        "title": "Full thing I guess...",
+        "body": "I am about out of the one month of Claude that I used to build this thing so hopefully it is a fully finished product, because I turned an idea into an app in a matter of days. Check it out if it sounds like something you are interested in. If you are here for a Job application, please use that site as a more accurate model of what I can do with AI. Again this portfolio does not use AI for its foundation. The GitHub Repo is public for CachedOut and for this Website. ",
+        "publishedAt": "2026-12-16"
+      }
+    ]
+  }
+]

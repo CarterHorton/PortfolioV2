@@ -27,7 +27,8 @@ export async function transaction<T>(pool: Pool, work: (client: pg.PoolClient) =
   }
 }
 
-export async function migrate(pool: Pool): Promise<void> {
+/** The seed only runs on a brand-new database, so content deleted later stays deleted. */
+export async function migrate(pool: Pool, seed?: (db: Queryable) => Promise<void>): Promise<void> {
   const files = (await readdir(migrationsDir)).filter((name) => name.endsWith('.sql')).sort()
   await transaction(pool, async (client) => {
     await client.query('SET LOCAL statement_timeout = 0')
@@ -40,5 +41,6 @@ export async function migrate(pool: Pool): Promise<void> {
       await client.query(await readFile(new URL(file, migrationsDir), 'utf8'))
       await client.query('INSERT INTO migrations (name) VALUES ($1)', [file])
     }
+    if (applied.size === 0) await seed?.(client)
   })
 }

@@ -14,6 +14,8 @@ docker compose exec api node scripts/create-admin.ts
 
 The site is on `http://localhost:8080`; point the Cloudflare tunnel there. Sign in at `/admin/login`. Signing in needs https, which the tunnel provides. To sign in over plain `http://localhost:8080`, set `COOKIE_SECURE=false`. Running `create-admin` again replaces the login.
 
+A brand-new database starts with the projects and journals from the old site, kept in `backend/seed/old-site.json`. Set `SEED_CONTENT=false` to start empty.
+
 `docker compose down` keeps your data. Adding `-v` deletes the database and every uploaded picture.
 
 ## Work on it

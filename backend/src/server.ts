@@ -3,11 +3,12 @@ import { loadConfig } from './config.ts'
 import { createPool, migrate } from './db.ts'
 import { createGitHub } from './github.ts'
 import { createMailer } from './mailer.ts'
+import { seedOldSite } from './seed.ts'
 import { createCloudflare } from './stats.ts'
 
 const config = loadConfig()
 const pool = createPool(config.databaseUrl)
-await migrate(pool)
+await migrate(pool, config.seedContent ? seedOldSite : undefined)
 
 const app = createApp({
   pool,

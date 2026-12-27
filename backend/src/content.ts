@@ -37,7 +37,7 @@ function withSlug<T extends { title: string; slug: string }>(value: T, context: 
   return { ...value, slug: resolved }
 }
 
-const projectInput = z
+export const projectInput = z
   .object({
     title,
     slug,
@@ -60,7 +60,7 @@ const projectInput = z
   })
   .transform(withSlug)
 
-const journalInput = z
+export const journalInput = z
   .object({
     projectId: rowId,
     title,

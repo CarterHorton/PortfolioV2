@@ -5,20 +5,20 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createApp, type AppOptions } from '../src/app.ts'
 import { setAdmin } from '../src/auth.ts'
-import { createPool, migrate } from '../src/db.ts'
+import { createPool, migrate, type Queryable } from '../src/db.ts'
 import type { Email } from '../src/mailer.ts'
 
 const adminUrl = process.env.TEST_DATABASE_URL ?? 'postgres://postgres:test@127.0.0.1:55432/postgres'
 export const credentials = { username: 'carter', password: 'correct horse battery' }
 
-export async function startApp(overrides: Partial<AppOptions> = {}) {
+export async function startApp(overrides: Partial<AppOptions> = {}, seed?: (db: Queryable) => Promise<void>) {
   const name = `test_${randomUUID().replaceAll('-', '')}`
   const root = createPool(adminUrl)
   await root.query(`CREATE DATABASE ${name}`)
   const url = new URL(adminUrl)
   url.pathname = name
   const pool = createPool(url.href)
-  await migrate(pool)
+  await migrate(pool, seed)
   await setAdmin(pool, credentials.username, credentials.password)
   const uploadDir = await mkdtemp(join(tmpdir(), 'portfolio-uploads-'))
   const outbox: Email[] = []

@@ -9,6 +9,7 @@ export function loadConfig() {
     port: Number(process.env.PORT ?? 3000),
     databaseUrl: required('DATABASE_URL'),
     siteUrl: (process.env.SITE_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
+    seedContent: process.env.SEED_CONTENT !== 'false',
     uploadDir: process.env.UPLOAD_DIR ?? 'uploads',
     sessionSecret: () => required('SESSION_SECRET'),
     cookieSecure: process.env.COOKIE_SECURE === 'true',
