@@ -1,7 +1,7 @@
 import { data, Form, useNavigation } from "react-router";
 import { Button } from "@/components/ui/button";
-import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
-import { CheckField, FormField, Notice } from "../components/field";
+import { EmailChoices } from "../components/email-choices";
+import { FormField, Notice } from "../components/field";
 import { Grid, Panel } from "../components/grid";
 import { PageTitle } from "../components/page-title";
 import { load, submit } from "../lib/api.server";
@@ -48,22 +48,7 @@ export default function Subscribe({ loaderData: { projects, followed }, actionDa
 						<Form method="post" className="stack">
 							<FormField label="Email" name="email" type="email" autoComplete="email" required error={actionData?.fields?.email} />
 							<FormField label="Name (optional)" name="name" autoComplete="name" maxLength={100} />
-							<FieldSet>
-								<FieldLegend variant="label">Send me</FieldLegend>
-								<FieldGroup className="gap-0">
-									<CheckField id="articles" name="articles" label="New articles" defaultChecked />
-									{projects.map((project) => (
-										<CheckField
-											key={project.id}
-											id={`project-${project.id}`}
-											name="project"
-											value={project.id}
-											label={`Journals from ${project.title}`}
-											defaultChecked={project.id === followed}
-										/>
-									))}
-								</FieldGroup>
-							</FieldSet>
+							<EmailChoices projects={projects} articles followed={[followed]} />
 							<Button disabled={busy}>
 								{busy ? "Signing up…" : "Sign up"}
 							</Button>

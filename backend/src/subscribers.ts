@@ -11,9 +11,9 @@ const escapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;'
 const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => escapes[character])
 
 function compose(to: string, subject: string, body: string, action: { label: string; url: string }, unsubscribe?: { page: string; oneClick: string }): Email {
-  const footer = unsubscribe ? `\n\nUnsubscribe and delete your email: ${unsubscribe.page}` : ''
+  const footer = unsubscribe ? `\n\nChange what you get, or unsubscribe: ${unsubscribe.page}` : ''
   const footerHtml = unsubscribe
-    ? `<p style="font-size:13px;color:#373f51"><a href="${unsubscribe.page}" style="color:#373f51">Unsubscribe and delete my email</a></p>`
+    ? `<p style="font-size:13px;color:#373f51"><a href="${unsubscribe.page}" style="color:#373f51">Change what you get, or unsubscribe</a></p>`
     : ''
   return {
     to,

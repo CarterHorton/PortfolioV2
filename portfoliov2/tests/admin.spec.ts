@@ -130,4 +130,49 @@ test.describe("email list", () => {
 		await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
 		await expect(page.getByRole("cell", { name: address, exact: true })).toHaveCount(0);
 	});
+
+	test("a reader can drop some emails and keep others, or delete their address", async ({ page }) => {
+		const run = Date.now();
+		const address = `picky-${run}@example.com`;
+		await page.goto("/subscribe");
+		await page.getByLabel("Email").fill(address);
+		await page.getByLabel("Journals from Portfolio rebuild").check();
+		await page.getByRole("button", { name: "Sign up" }).click();
+		await expect(page.getByText("Check your inbox")).toBeVisible();
+		await page.goto(emailLink(address, "/subscribe/confirm"));
+		await page.getByRole("button", { name: "Confirm my email" }).click();
+		await expect(page.getByText("You're subscribed")).toBeVisible();
+
+		await page.request.post("/api/admin/login", { data: admin });
+		const created = await page.request.post("/api/admin/articles", {
+			data: { title: `Picky ${run}`, slug: `picky-${run}`, description: "News.", body: "Text.", published: true, publishedAt: "2020-01-01" },
+		});
+		const { id } = await created.json();
+		await page.request.post(`/api/admin/articles/${id}/notify`);
+		await page.request.delete(`/api/admin/articles/${id}`);
+		const link = emailLink(address, "/unsubscribe");
+
+		await page.goto(link, { waitUntil: "networkidle" });
+		await expect(page.getByLabel("New articles")).toBeChecked();
+		await expect(page.getByLabel("Journals from Portfolio rebuild")).toBeChecked();
+		await expect(page.getByLabel("Journals from Garage sensor")).not.toBeChecked();
+
+		await page.getByLabel("New articles").uncheck();
+		await page.getByLabel("Journals from Portfolio rebuild").uncheck();
+		await page.getByRole("button", { name: "Save my choices" }).click();
+		await expect(page.getByText("Choose articles or at least one project")).toBeVisible();
+		await page.getByLabel("Journals from Garage sensor").check();
+		await page.getByRole("button", { name: "Save my choices" }).click();
+		await expect(page.getByText("Your choices are saved")).toBeVisible();
+
+		await page.goto(link, { waitUntil: "networkidle" });
+		await expect(page.getByLabel("New articles")).not.toBeChecked();
+		await expect(page.getByLabel("Journals from Portfolio rebuild")).not.toBeChecked();
+		await expect(page.getByLabel("Journals from Garage sensor")).toBeChecked();
+
+		await page.getByRole("button", { name: "Delete my email" }).click();
+		await expect(page.getByText("Your email address has been deleted")).toBeVisible();
+		await page.goto(link);
+		await expect(page.getByText("This link no longer works")).toBeVisible();
+	});
 });
