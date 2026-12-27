@@ -91,6 +91,17 @@ test("a picture can be uploaded into the text while writing", async ({ page }) =
 	await expect(page.getByLabel("Text (Markdown)")).toHaveValue(/^!\[My desk\]\(\/api\/images\/\d+\)$/);
 });
 
+test("Enter starts a new line, and a blank line starts a new paragraph", async ({ page }) => {
+	await signIn(page);
+	await page.goto("/admin/postings/articles/new", { waitUntil: "networkidle" });
+	await page.getByLabel("Text (Markdown)").pressSequentially("One\nTwo\n\nThree");
+	await page.getByRole("button", { name: "Preview" }).click();
+	const paragraphs = page.getByRole("region", { name: "Preview" }).locator("p");
+	await expect(paragraphs).toHaveCount(2);
+	await expect(paragraphs.first()).toHaveText("One\nTwo", { useInnerText: true });
+	await expect(paragraphs.first().locator("br")).toHaveCount(1);
+});
+
 test("signing out ends the session", async ({ page }) => {
 	await signIn(page);
 	await page.getByRole("button", { name: "Sign out" }).click();
