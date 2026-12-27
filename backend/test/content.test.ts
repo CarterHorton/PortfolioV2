@@ -50,6 +50,14 @@ test('journals over 2000 characters are refused with a field message', async () 
   assert.match(response.body.fields.body, /2000/)
 })
 
+test('an apostrophe does not split a word in the address', async () => {
+  for (const title of ["A beginner's guide", 'A beginner’s guide']) {
+    const { body } = await app.admin('POST', '/articles', article({ title }))
+    assert.equal(body.slug, 'a-beginners-guide')
+    await app.admin('DELETE', `/articles/${body.id}`)
+  }
+})
+
 test('editing changes a post and duplicate slugs are refused', async () => {
   const { body: first } = await app.admin('POST', '/articles', article({ title: 'One' }))
   await app.admin('POST', '/articles', article({ title: 'Two' }))
