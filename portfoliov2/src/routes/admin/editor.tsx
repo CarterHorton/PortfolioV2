@@ -1,3 +1,4 @@
+import { ImageIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { data, Form, redirect, useFetcher, useNavigation } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -5,10 +6,13 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { CheckField, FormField, Notice } from "../../components/field";
+import { FormattingBar } from "../../components/formatting-bar";
 import { Grid, Panel } from "../../components/grid";
 import { PageTitle } from "../../components/page-title";
 import { Prose } from "../../components/prose";
 import { load, submit } from "../../lib/api.server";
+import { shortcut } from "../../lib/formatting-tools";
+import { continueList, type Edit, type Format } from "../../lib/markdown-format";
 import type { FormResult, Image } from "../../lib/types";
 import type { Route } from "./+types/editor";
 
@@ -91,6 +95,38 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 	const preview = useFetcher<{ html: string }>();
 	const upload = useFetcher<FormResult & Partial<Image>>();
 
+	function apply({ from, to, text, start, end }: Edit) {
+		const target = area.current!;
+		target.focus();
+		target.setSelectionRange(from, to);
+		// Unlike setting the value, this keeps the browser's undo history.
+		if (!document.execCommand("insertText", false, text)) {
+			target.setRangeText(text);
+			setBody(target.value);
+		}
+		target.setSelectionRange(start, end);
+	}
+
+	function format(change: Format) {
+		const { value, selectionStart, selectionEnd } = area.current!;
+		apply(change(value, selectionStart, selectionEnd));
+	}
+
+	function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+		if (event.nativeEvent.isComposing) return;
+		const change = shortcut(event);
+		if (change) {
+			event.preventDefault();
+			format(change);
+		} else if (event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
+			const { value, selectionStart, selectionEnd } = event.currentTarget;
+			const next = continueList(value, selectionStart, selectionEnd);
+			if (!next) return;
+			event.preventDefault();
+			apply(next);
+		}
+	}
+
 	useEffect(() => {
 		const image = upload.data;
 		if (upload.state !== "idle" || !image?.id || inserted.current === image.id) return;
@@ -109,7 +145,36 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 	return (
 		<Field className="max-w-none">
 			<FieldLabel htmlFor="body">Text (Markdown)</FieldLabel>
-			<Textarea id="body" name="body" className="min-h-96 font-mono" ref={area} required value={body} onChange={(event) => setBody(event.target.value)} />
+			<div className="w-full">
+				<FormattingBar onFormat={format}>
+					<Button asChild variant="ghost" size="icon-lg">
+						<label title="Insert a picture">
+							<ImageIcon aria-hidden="true" />
+							<span className="sr-only">Insert a picture</span>
+							<input
+								type="file"
+								className="sr-only"
+								accept="image/jpeg,image/png,image/gif,image/webp"
+								onChange={(event) => {
+									const file = event.target.files?.[0];
+									if (file) uploadPicture(file);
+									event.target.value = "";
+								}}
+							/>
+						</label>
+					</Button>
+				</FormattingBar>
+				<Textarea
+					id="body"
+					name="body"
+					className="min-h-96 rounded-t-none font-mono"
+					ref={area}
+					required
+					value={body}
+					onChange={(event) => setBody(event.target.value)}
+					onKeyDown={onKeyDown}
+				/>
+			</div>
 			{limit && (
 				<FieldDescription className={body.trim().length > limit ? "text-destructive" : undefined}>
 					{body.trim().length} of {limit} characters
@@ -127,21 +192,6 @@ function BodyEditor({ initial, limit, error }: { initial: string; limit?: number
 							onChange={async (event) => {
 								const file = event.target.files?.[0];
 								if (file) setBody(await file.text());
-							}}
-						/>
-					</label>
-				</Button>
-				<Button asChild variant="outline">
-					<label>
-						Insert a picture
-						<input
-							type="file"
-							className="sr-only"
-							accept="image/jpeg,image/png,image/gif,image/webp"
-							onChange={(event) => {
-								const file = event.target.files?.[0];
-								if (file) uploadPicture(file);
-								event.target.value = "";
 							}}
 						/>
 					</label>

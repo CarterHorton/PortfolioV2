@@ -545,6 +545,19 @@
   .form-block.wide > * {
     max-width: 100%;
   }
+  .formatting-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--input);
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--card);
+  }
   .preview {
     width: 100%;
     margin-top: 1rem;
