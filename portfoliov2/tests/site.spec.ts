@@ -16,6 +16,13 @@ test("a card without a picture gets a patterned cover", async ({ page }) => {
 	await expect(covers.first()).toHaveAttribute("aria-hidden", "true");
 });
 
+test("the two cards beside the introduction stay small, without pictures", async ({ page }) => {
+	await page.goto("/");
+	const cards = page.locator('[data-slot="card"]');
+	await expect(cards).toHaveCount(2);
+	await expect(cards.locator("img, .cover")).toHaveCount(0);
+});
+
 test("a visitor can go from a project to one of its journals", async ({ page }) => {
 	await page.goto("/");
 	await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" }).click();

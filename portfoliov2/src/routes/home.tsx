@@ -45,13 +45,13 @@ export default function Home({ loaderData: { online, project, article, now } }: 
 			{project && (
 				<Panel lg={4}>
 					<h2>What I'm working on</h2>
-					<ProjectCard project={project} now={now} bare />
+					<ProjectCard project={project} now={now} plain bare />
 				</Panel>
 			)}
 			{article && (
 				<Panel lg={4}>
 					<h2>Latest article</h2>
-					<ArticleCard article={article} bare />
+					<ArticleCard article={article} plain bare />
 				</Panel>
 			)}
 			<Panel lg={8}>

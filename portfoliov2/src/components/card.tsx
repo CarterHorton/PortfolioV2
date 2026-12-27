@@ -51,10 +51,10 @@ function PostingCard({ to, title, description, image, plain = false, bare = fals
 	);
 }
 
-export function ProjectCard({ project, now, bare }: { project: Project; now: number; bare?: boolean }) {
+export function ProjectCard({ project, now, plain, bare }: { project: Project; now: number; plain?: boolean; bare?: boolean }) {
 	const worked = [project.github?.pushedAt, project.latestJournalAt].filter((date) => date != null).sort().at(-1);
 	return (
-		<PostingCard to={`/projects/${project.slug}`} title={project.title} description={project.description} image={project.image} bare={bare}>
+		<PostingCard to={`/projects/${project.slug}`} title={project.title} description={project.description} image={project.image} plain={plain} bare={bare}>
 			<span>{project.endedAt ? `Finished ${formatDate(project.endedAt)}` : "In progress"}</span>
 			{worked && !project.endedAt && <span>Worked on {formatAge(worked, now)}</span>}
 			{project.journalCount > 0 && (
