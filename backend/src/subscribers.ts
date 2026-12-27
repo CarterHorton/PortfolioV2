@@ -28,13 +28,24 @@ ${footerHtml}</div>`,
   }
 }
 
-const signup = z.object({
-  email: z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address.')),
-  name: z.string().trim().max(100).default(''),
+const choices = z.object({
   articles: z.boolean().default(true),
   projectIds: z.array(rowId).max(100).default([]),
 })
+const signup = choices.extend({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address.')),
+  name: z.string().trim().max(100).default(''),
+})
 const tokenInput = z.object({ token: z.string().min(1).max(200) })
+const preferences = tokenInput.extend({ articles: z.boolean(), projectIds: z.array(rowId).max(100) })
+
+async function checkChoices(pool: Pool, { articles, projectIds }: z.infer<typeof choices>): Promise<number[]> {
+  if (!articles && projectIds.length === 0) throw new HttpError(400, 'Choose articles or at least one project.')
+  const wanted = [...new Set(projectIds)]
+  const { rowCount: followable } = await pool.query('SELECT 1 FROM projects WHERE published AND id = ANY($1)', [wanted])
+  if (followable !== wanted.length) throw new HttpError(400, 'One of those projects can no longer be followed. Reload the page and try again.')
+  return wanted
+}
 
 export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: string, signupsPerDay: number): Router {
   const router = Router()
@@ -46,10 +57,7 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
 
   router.post('/subscribers', limiter, async (req, res) => {
     const { email, name, articles, projectIds } = signup.parse(req.body)
-    if (!articles && projectIds.length === 0) throw new HttpError(400, 'Choose articles or at least one project.')
-    const wanted = [...new Set(projectIds)]
-    const { rowCount: followable } = await pool.query('SELECT 1 FROM projects WHERE published AND id = ANY($1)', [wanted])
-    if (followable !== wanted.length) throw new HttpError(400, 'One of those projects can no longer be followed. Reload the page and try again.')
+    const wanted = await checkChoices(pool, { articles, projectIds })
     const token = newToken()
     await pool.query("DELETE FROM subscription_requests WHERE created_at < now() - interval '7 days'")
     /** Anyone can type anyone's address here, so each address gets at most one confirmation email every ten minutes. */
@@ -103,6 +111,34 @@ export function publicSubscriberRoutes(pool: Pool, mailer: Mailer, siteUrl: stri
         `INSERT INTO follows (subscriber_id, project_id) SELECT $1, id FROM projects WHERE published AND id = ANY($2) ON CONFLICT DO NOTHING`,
         [saved[0].id, request.project_ids],
       )
+    })
+    res.json({ ok: true })
+  })
+
+  router.get('/preferences', async (req, res) => {
+    const { token } = tokenInput.parse(req.query)
+    const { rows } = await pool.query(
+      `SELECT s.wants_articles AS articles, coalesce(array_agg(p.id ORDER BY p.id) FILTER (WHERE p.id IS NOT NULL), '{}') AS "projectIds"
+       FROM subscribers s LEFT JOIN follows f ON f.subscriber_id = s.id LEFT JOIN projects p ON p.id = f.project_id AND p.published
+       WHERE s.unsubscribe_token = $1 GROUP BY s.id`,
+      [token],
+    )
+    res.set('Cache-Control', 'no-store')
+    res.json(rows[0] ?? null)
+  })
+
+  router.put('/preferences', async (req, res) => {
+    const { token, articles, projectIds } = preferences.parse(req.body)
+    const wanted = await checkChoices(pool, { articles, projectIds })
+    await transaction(pool, async (client) => {
+      const { rows } = await client.query('UPDATE subscribers SET wants_articles = $2 WHERE unsubscribe_token = $1 RETURNING id', [token, articles])
+      if (!rows[0]) throw new HttpError(404, 'This link no longer works.')
+      /** Readers cannot see unpublished projects here, so following one is left as it was. */
+      await client.query(
+        `DELETE FROM follows WHERE subscriber_id = $1 AND project_id <> ALL($2) AND project_id IN (SELECT id FROM projects WHERE published)`,
+        [rows[0].id, wanted],
+      )
+      await client.query('INSERT INTO follows (subscriber_id, project_id) SELECT $1, unnest($2::int[]) ON CONFLICT DO NOTHING', [rows[0].id, wanted])
     })
     res.json({ ok: true })
   })

@@ -52,6 +52,36 @@ test('unsubscribing deletes the email entirely', async () => {
   for (const table of tables) assert.equal((await app.pool.query(`SELECT * FROM ${table}`)).rowCount, 0, table)
 })
 
+test('a reader can change what they get without unsubscribing', async () => {
+  const { body: kept } = await app.admin('POST', '/projects', project({ title: 'Kept' }))
+  const { body: dropped } = await app.admin('POST', '/projects', project({ title: 'Dropped' }))
+  const { body: hidden } = await app.admin('POST', '/projects', project({ title: 'Hidden' }))
+  await subscribe({ email: 'reader@example.com', projectIds: [dropped.id, hidden.id] })
+  await subscribe({ email: 'other@example.com', projectIds: [dropped.id] })
+  await app.admin('PUT', `/projects/${hidden.id}`, project({ title: 'Hidden', slug: 'hidden', published: false }))
+  const { rows } = await app.pool.query("SELECT unsubscribe_token AS token FROM subscribers WHERE email = 'reader@example.com'")
+  const { token } = rows[0]
+  const choices = async () => (await app.anonymous('GET', `/api/preferences?token=${token}`)).body
+  const change = async (details: object) => (await app.anonymous('PUT', '/api/preferences', { token, ...details })).status
+
+  assert.deepEqual(await choices(), { articles: true, projectIds: [dropped.id] })
+  assert.equal(await change({ articles: false, projectIds: [kept.id] }), 200)
+  assert.deepEqual(await choices(), { articles: false, projectIds: [kept.id] })
+
+  assert.equal(await change({ articles: false, projectIds: [] }), 400)
+  assert.equal(await change({ articles: true, projectIds: [hidden.id] }), 400)
+  assert.deepEqual(await choices(), { articles: false, projectIds: [kept.id] })
+
+  const following = (await app.admin('GET', '/subscribers')).body.map((row: { email: string; following: string[] }) => [row.email, row.following])
+  assert.deepEqual(Object.fromEntries(following), { 'reader@example.com': ['Hidden', 'Kept'], 'other@example.com': ['Dropped'] })
+})
+
+test('a wrong or used link shows no choices and changes nothing', async () => {
+  await subscribe({ email: 'reader@example.com' })
+  assert.equal((await app.anonymous('GET', '/api/preferences?token=wrong')).body, null)
+  assert.equal((await app.anonymous('PUT', '/api/preferences', { token: 'wrong', articles: true, projectIds: [] })).status, 404)
+})
+
 test('articles go to article readers and journals only to project followers', async () => {
   const { body: owner } = await app.admin('POST', '/projects', project())
   await subscribe({ email: 'articles@example.com' })

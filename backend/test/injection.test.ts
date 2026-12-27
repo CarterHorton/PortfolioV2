@@ -92,6 +92,8 @@ test('SQL in email forms and links is harmless', async () => {
     await attempt('POST', '/api/subscribers', { email: 'someone@example.com', name: attack })
     await attempt('POST', '/api/subscribers/confirm', { token: attack })
     await attempt('POST', '/api/unsubscribe', { token: attack })
+    await attempt('GET', `/api/preferences?token=${encodeURIComponent(attack)}`)
+    await attempt('PUT', '/api/preferences', { token: attack, articles: true, projectIds: [] })
     await attempt('POST', `/api/unsubscribe?token=${encodeURIComponent(attack)}`)
     await attempt('POST', '/internal/views', { path: `/${attack}`, userAgent: attack, ip: attack })
   }
