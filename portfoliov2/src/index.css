@@ -391,6 +391,15 @@
     aspect-ratio: 16 / 9;
     object-fit: cover;
   }
+  .cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    background:
+      linear-gradient(120deg, transparent var(--stripe), var(--link) var(--stripe) calc(var(--stripe) + 8%), transparent calc(var(--stripe) + 8%)),
+      repeating-linear-gradient(120deg, var(--grid-line) 0 1px, transparent 1px 1.25rem),
+      var(--muted);
+  }
   .picture {
     display: block;
     border-radius: var(--radius);

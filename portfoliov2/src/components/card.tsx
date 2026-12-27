@@ -18,16 +18,18 @@ export function Picture({ image, eager = false }: { image: Image; eager?: boolea
 	);
 }
 
-type PostingCardProps = { to: string; title: string; description: string; image?: Image | null; bare?: boolean; children?: React.ReactNode };
+/** The title decides where the stripe sits, so a posting always keeps the same cover. */
+function Cover({ title }: { title: string }) {
+	const sum = [...title].reduce((total, letter) => total + letter.charCodeAt(0), 0);
+	return <div className="cover" aria-hidden="true" style={{ "--stripe": `${20 + (sum % 50)}%` } as React.CSSProperties} />;
+}
 
-function PostingCard({ to, title, description, image, bare = false, children }: PostingCardProps) {
+type PostingCardProps = { to: string; title: string; description: string; image: Image | null; plain?: boolean; bare?: boolean; children?: React.ReactNode };
+
+function PostingCard({ to, title, description, image, plain = false, bare = false, children }: PostingCardProps) {
 	const card = (
 		<Card>
-			{image && (
-				<CardContent>
-					<Picture image={image} />
-				</CardContent>
-			)}
+			{!plain && <CardContent>{image ? <Picture image={image} /> : <Cover title={title} />}</CardContent>}
 			<CardHeader>
 				<CardTitle className="flex justify-between gap-4">
 					<h3>
@@ -64,9 +66,9 @@ export function ProjectCard({ project, now, bare }: { project: Project; now: num
 	);
 }
 
-export function ArticleCard({ article, bare }: { article: ArticleSummary; bare?: boolean }) {
+export function ArticleCard({ article, plain, bare }: { article: ArticleSummary; plain?: boolean; bare?: boolean }) {
 	return (
-		<PostingCard to={`/articles/${article.slug}`} title={article.title} description={article.description} image={article.image} bare={bare}>
+		<PostingCard to={`/articles/${article.slug}`} title={article.title} description={article.description} image={article.image} plain={plain} bare={bare}>
 			<time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
 		</PostingCard>
 	);

@@ -60,7 +60,7 @@ export default function ArticlePage({ loaderData: { article, next, html } }: Rou
 				<Panel label="Read next">
 					<h2>Read next</h2>
 					{next.map((other) => (
-						<ArticleCard key={other.slug} article={{ ...other, image: null }} />
+						<ArticleCard key={other.slug} article={other} plain />
 					))}
 				</Panel>
 			)}

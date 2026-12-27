@@ -8,6 +8,14 @@ test("the home page introduces Carter, the active project and the newest article
 	await expect(page.getByRole("link", { name: "Hosting at home" })).toBeVisible();
 });
 
+test("a card without a picture gets a patterned cover", async ({ page }) => {
+	await page.goto("/projects");
+	const covers = page.locator('[data-slot="card"] .cover');
+	await expect(covers).toHaveCount(await page.locator('[data-slot="card"]:not(:has(img))').count());
+	await expect(covers.first()).toBeVisible();
+	await expect(covers.first()).toHaveAttribute("aria-hidden", "true");
+});
+
 test("a visitor can go from a project to one of its journals", async ({ page }) => {
 	await page.goto("/");
 	await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" }).click();
